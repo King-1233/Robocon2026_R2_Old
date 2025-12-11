@@ -14,6 +14,9 @@
 #include "semphr.h"
 #include "ramp.h"
 #include "STP-23L.h"
+#include "Position.h"
+#include "VMC.h"
+#include "Mychassis.h"
 #define PI 3.1415926f
 
 /*角度制转化为弧度制*/
@@ -28,6 +31,9 @@
 #define THRESHOLD_DIST_REAR   100   // 后测距阈值 (mm)
 #define ERROR_TOLERANCE_ANGLE 1000  // 电机角度误差容忍度
 #define TIME_DONE_DELAY_MS    200   // 完成后继续冲刺的时间 (ms)
+#define M_PI 3.14159265358979323846f
+#define G 9.8f                                           //重力常数G
+
 /**
  * @brief RM3508轮子结构体
  */
@@ -88,8 +94,6 @@ typedef struct
     float *target;  // 指向对应轮对的期望角度变量
     float ramp;    // 对应该轮对的斜坡参数
 } WheelPairCfg_t;
-
-
 #pragma pack(1)
 typedef struct
 {
@@ -174,22 +178,22 @@ extern uint8_t STP6_Data[194],STP2_Data[194];
 extern STP_23L_Data Stp_back;	
 extern STP_23L_Data Stp_front;
 extern float speed_ex,speed_ey,speed_eomega;
+extern double motor_torque[4];
+extern VMC_t my_walk_vmc[4];   
+extern VMC_data_t my_vmc[4];    
 extern TaskHandle_t Chassis_handle;
 extern TaskHandle_t Can_Send_handle;
 extern TaskHandle_t PID_Task_handle;
 extern TaskHandle_t Rising_Task_handle;
-extern TaskHandle_t Remote_handle;
-void UpdateKey(Remote_Handle_t *xx);
-float clampf_float(float v, float lo, float hi);
+extern TaskHandle_t Remote_handle;            
+void UpdateKey(Remote_Handle_t *xx);// 遥控器数据更新
+float clampf_float(float v, float lo, float hi);// 浮点数限幅
 void PID_Task(void *pvParameters);
 void Can_Send(void *pvParameters);
 void Chassis(void *pvParameters);
 void Rising_Task(void *pvParameters);
 void Remote_Task(void *pvParameters);
-static  float map_to_speed(int16_t rc_value);
-static void SyncPair_Update(int idx_f, int idx_q, int32_t target,int dirction1,int dirction2);//升降电机位置同步耦合
-int check_angle_within_error_range(float angle1, float angle2);
-float distance_to_motor_angle(float distance);
-static void Update_VMCTorque(void);
-void Motor_Init(void);
+static  float map_to_speed(int16_t rc_value);// 遥控器值映射到速度
+static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, int dirction1,int dirction2);// 升降电机位置同步耦合
+int check_angle_within_error_range(float angle1, float angle2);// 角度误差检查
 #endif

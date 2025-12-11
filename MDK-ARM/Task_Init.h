@@ -7,5 +7,5 @@
 #include "Mychassis.h"
 
 void Task_Init(void);	//初始化任务
-
+void Motor_Init(void);	//初始化电机
 #endif

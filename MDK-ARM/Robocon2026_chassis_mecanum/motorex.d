@@ -59,3 +59,5 @@ robocon2026_chassis_mecanum\motorex.o: ../Middlewares/Third_Party/FreeRTOS/Sourc
 robocon2026_chassis_mecanum\motorex.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 robocon2026_chassis_mecanum\motorex.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/STP-23L.h
+robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/Position.h
+robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/VMC.h

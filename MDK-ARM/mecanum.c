@@ -34,7 +34,6 @@ float w4_rad = (-vy +vx+ L * omega) / wheel_R;
     w.w4 = w4_rad * rad2rpm; // 左后轮转速
     return w;
 }
-
 //void Odometry_UpdateFromRPMs(Pose_t *pose, double w1_rpm, double w2_rpm, double w3_rpm, double w4_rpm, double dt) // 根据转速跟新里程计
 //{
 //    // 1) RPM -> rad/s

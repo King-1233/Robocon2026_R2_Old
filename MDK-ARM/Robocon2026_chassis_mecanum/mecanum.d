@@ -59,5 +59,8 @@ robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Sourc
 robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 robocon2026_chassis_mecanum\mecanum.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\mecanum.o: STP-23L.h
+robocon2026_chassis_mecanum\mecanum.o: Position.h
+robocon2026_chassis_mecanum\mecanum.o: Mychassis.h
+robocon2026_chassis_mecanum\mecanum.o: VMC.h
 robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\math.h
 robocon2026_chassis_mecanum\mecanum.o: ../RM_LIB/Robot/Inc/chassis.h

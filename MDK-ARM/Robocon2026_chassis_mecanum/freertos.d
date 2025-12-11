@@ -61,3 +61,6 @@ robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/mecanum.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/JY61.h
 robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/STP-23L.h
+robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Position.h
+robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Mychassis.h
+robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/VMC.h

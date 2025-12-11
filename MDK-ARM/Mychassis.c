@@ -14,7 +14,7 @@ TaskHandle_t Chassis_handle;
 void Chassis(void *pvParameters)
 {
     portTickType xLastWakeTime = xTaskGetTickCount();
-    Mecanum_Init(0.3f, 0.4f, 0.4f); // 初始化车辆尺寸
+    Mecanum_Init(0.3f, 0.4f, 0.4f); // 初始化车辆尺寸(当前尺寸是随便填的)
     for (;;)
     {
         /* 遥控器任务 */
@@ -45,22 +45,26 @@ void Chassis(void *pvParameters)
         }
     }
 }
-WheelArray_t wheelArray;                                  // 底盘电机数组
-PostionArray_t Rising;                                    // 升降电机数组
-volatile StepState_t step_state = STEP_INIT;              // 初始化状态为STEP_INIT
-float firstmeasured_front = 0;                            // 前轮升高值
-float firstmeasured_rear = 0;                             // 后轮升高值
-float Secendmeasured_front = 0;                           // 前轮升高值
-float Secendmeasured_rear = 0;                            // 后轮升高值
-int32_t forward_distance_step1 = 500;                     // 第一阶段前进距离
-int32_t forward_distance_step2 = 500;                     // 第二阶段前进距离
+volatile StepState_t step_state = STEP_INIT; // 初始化状态为STEP_INIT
+
+WheelArray_t wheelArray; // 底盘电机数组
+PostionArray_t Rising;   // 升降电机数组
+
+float firstmeasured_front = 0;  // 前轮升高值
+float firstmeasured_rear = 0;   // 后轮升高值
+float Secendmeasured_front = 0; // 前轮升高值
+float Secendmeasured_rear = 0;  // 后轮升高值
+// TODO: 可以根据到时候的定位方法，设置前进距离来切换step_state状态改变时机
 Chassis_Motor_expect expect_angle_3508;                   // 期望角度
 Chassis_Motor_expect expect_wheel_3508;                   // 斜坡后角度
 int32_t expect_wheel_ramp_3508[4] = {200, 200, 200, 200}; // 电机斜坡
-STP_23L_Data Stp_front;
-STP_23L_Data Stp_back; // 测距模块结构体
-int standflag = 0;     // 站立标志位(同样的测试时使用)
-int Vytext = 10;       // 速度测试
+
+STP_23L_Data Stp_front; // 车前测距模块
+STP_23L_Data Stp_back;  // 车后测距模块
+
+int suduflag = 0;   // 速度测试标志位(用完删除)
+int heightflag = 0; // 高度测试标志位(用完删除)
+int angleflag = 0;  // 角度测试标志位(用完删除)
 TaskHandle_t Rising_Task_handle;
 void Rising_Task(void *pvParameters)
 {
@@ -70,77 +74,95 @@ void Rising_Task(void *pvParameters)
         switch (step_state)
         {
         case STEP_FRONT_UP: // 运动状态1: 前轮上升
-            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(firstmeasured_front);
-            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(firstmeasured_rear);
-            if (check_angle_within_error_range(Rising.Postion[0].motor_wheel_3508.Angle, distance_to_motor_angle(firstmeasured_front)) &&
-                check_angle_within_error_range(Rising.Postion[3].motor_wheel_3508.Angle, distance_to_motor_angle(firstmeasured_rear)))
+            // TODO: 判断200 or 400mm
+            if (heightflag == 1)//调试使用后续删除
             {
-                step_state = STEP_MOVE_FORWARD_1;
+                update_trajectory(&Pos_V_200_first);
+                update_trajectory(&Pos_V_200_second);
+                if (Pos_V_200_first.time_s > Pos_V_200_first.total_time && Pos_V_200_second.time_s > Pos_V_200_second.total_time)
+                {
+                    Pos_V_200_first.K = 1.0f;
+                    Pos_V_200_second.K = 1.0f;
+                    heightflag = 0;
+                    Rest_Pos_V(&Pos_V_200_first);
+                    Rest_Pos_V(&Pos_V_200_second);
+                    // step_state = STEP_MOVE_FORWARD_1;
+                }
+            }
+            break;
+			
+        case STEP_MOVE_FORWARD_1: // 运动状态2:前进
+                                  // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
+            if (Stp_front.distance < THRESHOLD_DIST_FRONT) // 使用前距离传感器判断是否到达台阶位置
+                step_state = STEP_FRONT_DOWN;              // 进入收前轮状态
+            break;
+			
+        case STEP_FRONT_DOWN: // 运动状态3:收前轮
+            if (heightflag == 1)//调试使用后续删除
+            {
+                update_trajectory_return(&Pos_V_200_first); // 收回前轮
+                if (Pos_V_200_first.time_s > Pos_V_200_first.total_time)
+                {
+                    heightflag = 0;
+                    Rest_Pos_V(&Pos_V_200_first);
+                    // step_state = STEP_MOVE_FORWARD_2;
+                }
+            }
+            break;
+			
+        case STEP_MOVE_FORWARD_2: // 运动状态4:前进
+             // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
+            if (Stp_back.distance < THRESHOLD_DIST_REAR) // 使用后距离 传感器判断是否到达台阶位置
+                                                         // step_state = STEP_REAR_DOWN;
+                break;
+
+        case STEP_REAR_DOWN: // 运动状态5:收后轮
+            if (heightflag == 1)//调试使用后续删除
+            {
+                update_trajectory_return(&Pos_V_200_second); // 收回后轮
+                if (Pos_V_200_second.time_s > Pos_V_200_second.total_time)
+                {
+                    heightflag = 0;
+                    Rest_Pos_V(&Pos_V_200_second);
+                    // step_state = STEP_COMPLETED;
+                }
             }
             break;
 
-        case STEP_MOVE_FORWARD_1:                                // 运动状态2:前进
-            wheel_speed = Mecanum_Inverse_O_Motor(0, Vytext, 0); // 控制机器人前进一定距离
-            if (Stp_front.distance < THRESHOLD_DIST_FRONT)       // 使用前距离传感器判断是否到达台阶位置
-                step_state = STEP_FRONT_DOWN;                    // 进入收前轮状态
-            break;
-
-        case STEP_FRONT_DOWN:                                    // 运动状态3:收前轮
-            wheel_speed = Mecanum_Inverse_O_Motor(0, Vytext, 0); // 控制机器人前进一定距离
-            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(0);
-            if (abs(Rising.Postion[0].motor_wheel_3508.Angle - 0) < ERROR_TOLERANCE_ANGLE)
-            {
-                step_state = STEP_MOVE_FORWARD_2;
-            }
-            break;
-
-        case STEP_MOVE_FORWARD_2:                                // 运动状态4:前进
-            wheel_speed = Mecanum_Inverse_O_Motor(0, Vytext, 0); // 控制机器人前进一定距离
-            if (Stp_back.distance < THRESHOLD_DIST_REAR)         // 使用后距离传感器判断是否到达台阶位置
-                step_state = STEP_REAR_DOWN;
-            break;
-
-        case STEP_REAR_DOWN:                                     // 运动状态5:收后轮
-            wheel_speed = Mecanum_Inverse_O_Motor(0, Vytext, 0); // 控制机器人前进一定距离
-            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(0);
-            if (abs(Rising.Postion[3].motor_wheel_3508.Angle - 0) < ERROR_TOLERANCE_ANGLE)
-            {
-                step_state = STEP_COMPLETED;
-            }
-            break;
-
-        case STEP_COMPLETED:                                     // 运动状态6:上台阶完成，恢复正常行驶模式
-            wheel_speed = Mecanum_Inverse_O_Motor(0, Vytext, 0); // 控制机器人前进一定距离
-            vTaskDelay(TIME_DONE_DELAY_MS);
-            wheel_speed = Mecanum_Inverse_O_Motor(0, 0, 0); // 停止运动
-            step_state = STEP_INIT;                         // 状态复位
+        case STEP_COMPLETED: // 运动状态6:上台阶完成，恢复正常行驶模式
+                             // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
+                             // step_state = STEP_INIT; // 状态复位
             break;
 
         default:
             break;
         }
-        if (standflag) // 测试时使用，初始化时记录第一次测量值作为目标高度
+		
+        if (angleflag)// 角度测试
         {
             expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(firstmeasured_front);
             expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(firstmeasured_rear);
-            standflag = 0;
+            angleflag = 0;
         }
-        vTaskDelayUntil(&xLastWakeTime, 2);
+        vTaskDelayUntil(&xLastWakeTime, 1);
     }
 }
-static const float MAX_TARGET_VEL = 10000.0f;  // 耦合输出最大值
-static const float MIN_TARGET_VEL = -10000.0f; // 耦合输出最小值
-PID_t expect_vel_3508;                         // 速度环PID
-float Kcouple = 0.07f;                         // 同步系数
-VMC_t my_walk_vmc[4];                          // VMC控制结构体
-double motor_torque[4];                        // 电机输出力矩数组
-VMC_data_t my_vmc[4];                          // VMC数据结构体
+static const float MAX_TARGET_VEL = 16384.0f;                  // 耦合输出最大值
+static const float MIN_TARGET_VEL = -16384.0f;                 // 耦合输出最小值
+PID_t expect_vel_3508;                                         // 速度环PID
+float Kcouple = 0.07f;                                         // 同步系数
+VMC_t my_walk_vmc[4];                                          // VMC控制结构体
+double motor_torque[4];                                        // 电机输出力矩数组
+VMC_data_t my_vmc[4];                                          // VMC数据结构体
+float Feedforward[4] = {230.6f, -209.32f, 1276.3f, -1415.56f}; // 前馈力矩
+
 TaskHandle_t PID_Task_handle;
 void PID_Task(void *pvParameters)
 {
     portTickType xLastWakeTime = xTaskGetTickCount();
-	
-	Motor_Init();
+    Motor_Init();
+    init_trajectory(&Pos_V_200_first, G, -G * 0.5f, 200.0f, 1.0f);  // 初始化轨迹生成器
+    init_trajectory(&Pos_V_200_second, G, -G * 0.5f, 200.0f, 1.0f); // 初始化轨迹生成器
     /* 初始化行走VMC控制器 */
     VMC_Init(&my_walk_vmc[0], 0.0f, 0.0f, 3000.0f); // Kp=10, Kd=0.5
     VMC_Init(&my_walk_vmc[1], 0.0f, 0.0f, 3000.0f); // Kp=10, Kd=0.5
@@ -152,17 +174,18 @@ void PID_Task(void *pvParameters)
     PID_Init(&wheelArray.wheels[2].wheel_PID, 16.0f, 0.2f, 0.0f, 100000.0f, 16384.0f);
     PID_Init(&wheelArray.wheels[3].wheel_PID, 16.0f, 0.2f, 0.0f, 100000.0f, 16384.0f);
     /* 初始化升降电机位置环PID */
-    PID_Init(&Rising.Postion[0].Postion_PID, 3.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
-    PID_Init(&Rising.Postion[1].Postion_PID, 3.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
-    PID_Init(&Rising.Postion[2].Postion_PID, 3.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
-    PID_Init(&Rising.Postion[3].Postion_PID, 3.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[0].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[1].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[2].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[3].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
     /* 初始化升降电机速度环PID */
-    PID_Init(&expect_vel_3508.expect_vel[0], 1.0f, 0.0f, 0.0f, 100000.0f, 16384.0f);
-    PID_Init(&expect_vel_3508.expect_vel[1], 1.0f, 0.0f, 0.0f, 100000.0f, 16384.0f);
-    PID_Init(&expect_vel_3508.expect_vel[2], 1.0f, 0.0f, 0.0f, 100000.0f, 16384.0f);
-    PID_Init(&expect_vel_3508.expect_vel[3], 1.0f, 0.0f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[0], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[1], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[2], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[3], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
     for (;;)
     {
+
         /* 底盘电机PID控制 */
         {
             float ws[4] = {wheel_speed.w1, wheel_speed.w2, wheel_speed.w3, wheel_speed.w4};
@@ -171,14 +194,11 @@ void PID_Task(void *pvParameters)
                 PID_Control(wheelArray.wheels[i].motor_wheel_3508.Speed, ws[i], &wheelArray.wheels[i].wheel_PID);
             }
         }
-        /* 斜坡平滑启动前两轮 */
-        expect_wheel_3508.front_two_wheel_target = RAMP_self(expect_angle_3508.front_two_wheel_target, expect_wheel_3508.front_two_wheel_target, expect_wheel_ramp_3508[0]);
-        /* PID计算过程通过耦合使两电机位置保持同步(前两轮) */
-        SyncPair_Update(0, 1, expect_wheel_3508.front_two_wheel_target, 1, -1);
-        /* 斜坡平滑启动后两轮 */
-        expect_wheel_3508.rear_two_wheel_target = RAMP_self(expect_angle_3508.rear_two_wheel_target, expect_wheel_3508.rear_two_wheel_target, expect_wheel_ramp_3508[2]);
-        /* PID计算过程通过耦合使两电机位置保持同步(后两轮) */
-        SyncPair_Update(2, 3, expect_wheel_3508.rear_two_wheel_target, -1, 1);
+        /* 升降电机控制同步耦合+位置速度加速度规划 */
+        SyncPair_Update(0, 1, Pos_V_200_first.X_motor_angle, Pos_V_200_first.V_target, -1, 1);
+        SyncPair_Update(2, 3, Pos_V_200_second.X_motor_angle, Pos_V_200_second.V_target, -1, 1);
+        // SyncPair_Update(0, 1, expect_angle_3508.front_two_wheel_target,0.0f, -1, 1);
+        // SyncPair_Update(2, 3, expect_angle_3508.rear_two_wheel_target, 0.0f, -1, 1);
         /* VMC模式计算升降电机力矩输出 */
         Update_VMCTorque();
 
@@ -203,10 +223,10 @@ void Can_Send(void *pvParameters)
         /* 发送升降电机控制信号 */
         if (!VMCmode) // 在上台阶状态
         {
-            CAN2_txdata[0] = expect_vel_3508.expect_vel[0].pid_out;
-            CAN2_txdata[1] = expect_vel_3508.expect_vel[1].pid_out;
-            CAN2_txdata[2] = expect_vel_3508.expect_vel[2].pid_out;
-            CAN2_txdata[3] = expect_vel_3508.expect_vel[3].pid_out;
+            CAN2_txdata[0] = expect_vel_3508.expect_vel[0].pid_out + Pos_V_200_first.K * Feedforward[0];
+            CAN2_txdata[1] = expect_vel_3508.expect_vel[1].pid_out + Pos_V_200_first.K * Feedforward[1];
+            CAN2_txdata[2] = expect_vel_3508.expect_vel[2].pid_out + Pos_V_200_first.K * Feedforward[2];
+            CAN2_txdata[3] = expect_vel_3508.expect_vel[3].pid_out + Pos_V_200_first.K * Feedforward[3];
         }
         else // 平时状态的悬挂VMC控制
         {
@@ -270,8 +290,8 @@ static float map_to_speed(int16_t rc_value)
 {
     const int16_t RC_MIN = -2047;
     const int16_t RC_MAX = 2047;
-    const float SPEED_MIN = -40.0f;
-    const float SPEED_MAX = 40.0f;
+    const float SPEED_MIN = -60.0f;
+    const float SPEED_MAX = 60.0f;
 
     // 输入限幅
     if (rc_value < RC_MIN)
@@ -285,7 +305,7 @@ int check_angle_within_error_range(float angle1, float angle2)
 {
     return fabs(angle1 - angle2) < 8192.0f;
 }
-static void SyncPair_Update(int idx_f, int idx_q, int32_t target, int dirction1, int dirction2) // 升降电机位置同步耦合
+static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, int dirction1, int dirction2) // 升降电机位置同步耦合
 {
     /* 位置外环：只调用一次位置 PID，得到基准速度目标 */
     PID_Control(Rising.Postion[idx_f].motor_wheel_3508.Angle, dirction1 * target, &Rising.Postion[idx_f].Postion_PID);
@@ -302,72 +322,10 @@ static void SyncPair_Update(int idx_f, int idx_q, int32_t target, int dirction1,
     coupling_q = dirction2 * Kcouple * (pos_f + pos_q); /* 对称施加，避免整体偏移 */
 
     /* 最终速度目标并限幅 */
-    float target_vel_f = clampf_float(base_f + coupling_f, MIN_TARGET_VEL, MAX_TARGET_VEL);
-    float target_vel_q = clampf_float(base_q + coupling_q, MIN_TARGET_VEL, MAX_TARGET_VEL);
+    float target_vel_f = clampf_float(base_f + coupling_f + V_to_RPM(V_target), MIN_TARGET_VEL, MAX_TARGET_VEL);
+    float target_vel_q = clampf_float(base_q + coupling_q + V_to_RPM(V_target), MIN_TARGET_VEL, MAX_TARGET_VEL);
 
     /* 速度内环：下发到各自速度 PID（一次） */
     PID_Control(Rising.Postion[idx_f].motor_wheel_3508.Speed, target_vel_f, &expect_vel_3508.expect_vel[idx_f]);
     PID_Control(Rising.Postion[idx_q].motor_wheel_3508.Speed, target_vel_q, &expect_vel_3508.expect_vel[idx_q]);
-}
-float distance_to_motor_angle(float distance)
-{
-    // 计算齿轮的周长,单位mm
-    float gear_circumference = M_PI * GEAR_DIAMETER;
-
-    // 计算齿轮转动的角度（单位度）
-    float gear_angle = distance / gear_circumference;
-
-    // 由于电机头和电机屁股之间的减速比关系,电机屁股的转动角度是电机头角度的19倍
-    float motor_angle = gear_angle * GEAR_REDUCTION_RATIO * ENCODER_RESOLUTION;
-
-    return motor_angle; // 返回电机屁股转动的角度,单位：度
-}
-static void Update_VMCTorque(void)
-{
-    for (int i = 0; i < 4; i++)
-    {
-        motor_torque[i] = VMC_Calculate(&my_walk_vmc[i],
-                                        my_vmc[i].target_p, Rising.Postion[i].motor_wheel_3508.Angle,
-                                        my_vmc[i].target_v, Rising.Postion[i].motor_wheel_3508.Speed,
-                                        0.0);
-    }
-}
-void Motor_Init(void)
-{
-    // 轮子 0 (ID: 0x201)
-    wheelArray.wheels[0].hcan = &hcan1;          // 连接到 CAN1
-    wheelArray.wheels[0].ID = 0x201;             // 接收 ID 为 0x201
-    wheelArray.wheels[0].ready = 0;              // 初始状态：未校准
-
-    // 轮子 1 (ID: 0x202)
-    wheelArray.wheels[1].hcan = &hcan1;          // 连接到 CAN1
-    wheelArray.wheels[1].ID = 0x202;             // 接收 ID 为 0x202
-    wheelArray.wheels[1].ready = 0;
-
-    // 轮子 2 (ID: 0x203)
-    wheelArray.wheels[2].hcan = &hcan1;          // 连接到 CAN1
-    wheelArray.wheels[2].ID = 0x203;             // 接收 ID 为 0x203
-    wheelArray.wheels[2].ready = 0;
-
-    // 轮子 3 (ID: 0x204)
-    wheelArray.wheels[3].hcan = &hcan1;          // 连接到 CAN1
-    wheelArray.wheels[3].ID = 0x204;             // 接收 ID 为 0x204
-    wheelArray.wheels[3].ready = 0;
-
-	
-	Rising.Postion[0].hcan = &hcan2;
-	Rising.Postion[0].ID   = 0x201;
-	Rising.Postion[0].ready= 0;
-
-    Rising.Postion[1].hcan = &hcan2;
-	Rising.Postion[1].ID   = 0x202;
-	Rising.Postion[1].ready= 0;
-	
-	Rising.Postion[2].hcan = &hcan2;
-	Rising.Postion[2].ID   = 0x203;
-	Rising.Postion[2].ready= 0;
-	
-	Rising.Postion[3].hcan = &hcan2;
-	Rising.Postion[3].ID   = 0x204;
-	Rising.Postion[3].ready= 0;
 }

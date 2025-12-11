@@ -804,6 +804,16 @@
               <FileType>5</FileType>
               <FilePath>.\VMC.h</FilePath>
             </File>
+            <File>
+              <FileName>Position.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Position.c</FilePath>
+            </File>
+            <File>
+              <FileName>Position.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Position.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

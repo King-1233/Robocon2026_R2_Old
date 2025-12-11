@@ -82,7 +82,7 @@ typedef struct {
  */
 typedef struct {
     uint16_t MchanicalAngle;    //!<@brief 机械角度
-    int16_t Speed;              //!<@brief 转速
+    int16_t Speed;              //!<@brief 转速\\rpm
     uint16_t LsatAngle;         //!<@brief 上一次的机械角度
     int16_t r;                  //!<@brief 圈数
     int32_t Angle;              //!<@brief 连续化机械角度 @warning 由于启动时角度不确定，启动时连续化角度可能有一圈的偏差

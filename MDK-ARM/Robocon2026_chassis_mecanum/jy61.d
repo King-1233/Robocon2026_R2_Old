@@ -59,3 +59,6 @@ robocon2026_chassis_mecanum\jy61.o: ../Middlewares/Third_Party/FreeRTOS/Source/i
 robocon2026_chassis_mecanum\jy61.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 robocon2026_chassis_mecanum\jy61.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\jy61.o: STP-23L.h
+robocon2026_chassis_mecanum\jy61.o: Position.h
+robocon2026_chassis_mecanum\jy61.o: Mychassis.h
+robocon2026_chassis_mecanum\jy61.o: VMC.h
