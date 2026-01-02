@@ -62,4 +62,5 @@ robocon2026_chassis_mecanum\callback.o: STP-23L.h
 robocon2026_chassis_mecanum\callback.o: Position.h
 robocon2026_chassis_mecanum\callback.o: Mychassis.h
 robocon2026_chassis_mecanum\callback.o: VMC.h
+robocon2026_chassis_mecanum\callback.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
 robocon2026_chassis_mecanum\callback.o: ../RM_LIB/Robot/Inc/motorEx.h

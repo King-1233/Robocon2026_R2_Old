@@ -169,3 +169,11 @@ float V_to_RPM(float V) // 速度转换为电机转速
 
     return RPM * 19.2f; // 返回线速度，单位：mm/s
 }
+float clampf_float(float v, float lo, float hi)
+{
+    if (v < lo)
+        return lo;
+    if (v > hi)
+        return hi;
+    return v;
+}

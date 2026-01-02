@@ -55,6 +55,7 @@
 "robocon2026_chassis_mecanum\jy61.o"
 "robocon2026_chassis_mecanum\stp-23l.o"
 "robocon2026_chassis_mecanum\motorex.o"
+"robocon2026_chassis_mecanum\emm_v5.o"
 "robocon2026_chassis_mecanum\task_init.o"
 "robocon2026_chassis_mecanum\callback.o"
 "robocon2026_chassis_mecanum\mychassis.o"

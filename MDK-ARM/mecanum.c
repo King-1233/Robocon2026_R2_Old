@@ -13,11 +13,11 @@ void Mecanum_Init(float R, float Lx, float Ly)
     wheel_Lx = Lx;
     wheel_Ly = Ly;
 }
-double hypotenuse(float a, float b)
+double hypotenuse(float a, float b)//
 {
     return sqrt(a * a + b * b);
 }
-Wheel_Speed_t Mecanum_Inverse_O_Motor(float vx, float vy, float omega)      //运动学逆解
+Wheel_Speed_t Mecanum_Inverse_O_Motor(float vx, float vy, float omega)//运动学逆解
 {
     Wheel_Speed_t w;
     float L = wheel_Lx+wheel_Ly; // 轮子到车体中心的距离
@@ -33,6 +33,15 @@ float w4_rad = (-vy +vx+ L * omega) / wheel_R;
     w.w3 = w3_rad * rad2rpm; // 右后轮转速
     w.w4 = w4_rad * rad2rpm; // 左后轮转速
     return w;
+}
+float normalize_angle(float a)//角度限制
+{
+
+    while (a > M_PI)
+        a -= 2.0f * M_PI;
+    while (a <= -M_PI)
+        a += 2.0f * M_PI;
+    return a;
 }
 //void Odometry_UpdateFromRPMs(Pose_t *pose, double w1_rpm, double w2_rpm, double w3_rpm, double w4_rpm, double dt) // 根据转速跟新里程计
 //{
@@ -87,12 +96,3 @@ float w4_rad = (-vy +vx+ L * omega) / wheel_R;
 //    pose->theta = normalize_angle((float)pose->theta);
 //}
 
-float normalize_angle(float a)
-{
-
-    while (a > M_PI)
-        a -= 2.0f * M_PI;
-    while (a <= -M_PI)
-        a += 2.0f * M_PI;
-    return a;
-}

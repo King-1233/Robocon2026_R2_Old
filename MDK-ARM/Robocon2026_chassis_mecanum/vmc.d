@@ -60,3 +60,4 @@ robocon2026_chassis_mecanum\vmc.o: ../Middlewares/Third_Party/FreeRTOS/Source/in
 robocon2026_chassis_mecanum\vmc.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\vmc.o: STP-23L.h
 robocon2026_chassis_mecanum\vmc.o: Position.h
+robocon2026_chassis_mecanum\vmc.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h

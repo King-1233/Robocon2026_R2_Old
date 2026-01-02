@@ -34,13 +34,6 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
 		}
     }
 }
-//void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
-//{
-//	 if (huart->Instance == USART6) {
-//		 STP_23L_DataProcess(STP_Data,&Stp);
-//		 HAL_UART_Receive_DMA(&huart6, STP_Data, sizeof(STP_Data));
-//	 }
-// }
 void UART_IT(UART_HandleTypeDef *huart)
 {
 	  if (__HAL_UART_GET_IT_SOURCE(huart, UART_IT_IDLE) && __HAL_UART_GET_FLAG(huart, UART_FLAG_IDLE))
@@ -61,4 +54,11 @@ void UART_IT(UART_HandleTypeDef *huart)
         }
 	}
 }
+//void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+//{
+//	 if (huart->Instance == USART6) {
+//		 STP_23L_DataProcess(STP_Data,&Stp);
+//		 HAL_UART_Receive_DMA(&huart6, STP_Data, sizeof(STP_Data));
+//	 }
+// }
 

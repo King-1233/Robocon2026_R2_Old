@@ -17,6 +17,7 @@
 #include "Position.h"
 #include "VMC.h"
 #include "Mychassis.h"
+#include "stdbool.h"
 #define PI 3.1415926f
 
 /*角度制转化为弧度制*/
@@ -25,7 +26,7 @@
 #define RAD2ANGLE(x) ((x) / PI * 180.0f)
 #define GEAR_DIAMETER 66.0f         // 齿轮直径，单位：mm
 #define ENCODER_RESOLUTION 8192     // 电机屁股每圈的编码器值
-#define GEAR_REDUCTION_RATIO 20     // 电机减速比
+#define GEAR_REDUCTION_RATIO 19     // 电机减速比
 #define LPF_ALPHA 0.1f			    // 一阶低通滤波系数 (0.0 ~ 1.0)，越小滤波越强但也越滞后
 #define THRESHOLD_DIST_FRONT  120   // 前测距阈值 (mm)
 #define THRESHOLD_DIST_REAR   100   // 后测距阈值 (mm)
@@ -170,6 +171,19 @@ typedef struct {
     int32_t DynamicTargetPos;   // 最终输出给位置PID的目标值
     float   FilteredCurrent;    // 滤波后的电流
 } VirtualSusp_t;
+typedef struct {
+ uint8_t dir;
+ uint16_t vel;
+ uint8_t  acc;
+ uint32_t pos;
+ bool raF;
+}Emm_V5_t;		
+typedef struct {
+	float Vx;
+	float Vy;
+	float Omega;
+}Speed3D_t;
+
 extern PostionArray_t Rising;
 extern WheelArray_t wheelArray;
 extern uint8_t usart4_dma_buff[30];
@@ -177,7 +191,7 @@ extern uint8_t usart5_dma_buff[104];
 extern uint8_t STP6_Data[194],STP2_Data[194];
 extern STP_23L_Data Stp_back;	
 extern STP_23L_Data Stp_front;
-extern float speed_ex,speed_ey,speed_eomega;
+extern Speed3D_t Rising_mode,traveling_mode;
 extern double motor_torque[4];
 extern VMC_t my_walk_vmc[4];   
 extern VMC_data_t my_vmc[4];    
@@ -185,7 +199,8 @@ extern TaskHandle_t Chassis_handle;
 extern TaskHandle_t Can_Send_handle;
 extern TaskHandle_t PID_Task_handle;
 extern TaskHandle_t Rising_Task_handle;
-extern TaskHandle_t Remote_handle;            
+extern TaskHandle_t Remote_handle;    
+extern TaskHandle_t Interface_Task_handle;
 void UpdateKey(Remote_Handle_t *xx);// 遥控器数据更新
 float clampf_float(float v, float lo, float hi);// 浮点数限幅
 void PID_Task(void *pvParameters);
@@ -193,7 +208,7 @@ void Can_Send(void *pvParameters);
 void Chassis(void *pvParameters);
 void Rising_Task(void *pvParameters);
 void Remote_Task(void *pvParameters);
+void Interface_Task(void *pvParameters);
 static  float map_to_speed(int16_t rc_value);// 遥控器值映射到速度
 static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, int dirction1,int dirction2);// 升降电机位置同步耦合
-int check_angle_within_error_range(float angle1, float angle2);// 角度误差检查
 #endif

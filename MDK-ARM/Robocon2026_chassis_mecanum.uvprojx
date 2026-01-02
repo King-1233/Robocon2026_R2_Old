@@ -749,6 +749,16 @@
               <FileType>5</FileType>
               <FilePath>..\RM_LIB\Robot\Inc\motorEx.h</FilePath>
             </File>
+            <File>
+              <FileName>Emm_V5.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\RM_LIB\Robot\Inc\Emm_V5.h</FilePath>
+            </File>
+            <File>
+              <FileName>Emm_V5.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\RM_LIB\Robot\Src\Emm_V5.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -815,6 +825,9 @@
               <FilePath>.\Position.h</FilePath>
             </File>
           </Files>
+        </Group>
+        <Group>
+          <GroupName>New Group</GroupName>
         </Group>
         <Group>
           <GroupName>::CMSIS</GroupName>

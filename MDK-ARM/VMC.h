@@ -40,7 +40,7 @@ extern "C"
 
     /* 更新 VMC 输出力矩 */
     void Update_VMCTorque(void);
-
+static double clamp_val(double value, double min, double max);
 #ifdef __cplusplus
 }
 #endif

@@ -7,5 +7,6 @@
         "jy61.h": "c",
         "task_init.h": "c",
         "freertos.h": "c"
-    }
+    },
+    "stm32-for-vscode.armToolchainPath": false
 }

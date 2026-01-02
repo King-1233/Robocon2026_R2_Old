@@ -34,7 +34,7 @@ void Displacement_VelocityPlanning_Curve_Return(pos_v_planning_t *Pos_V, float s
 void Displacement_VelocityPlanning_Curve(pos_v_planning_t *Pos_V, float whole_distance, float time_s);   // 位置速度规划曲线
 void Rest_Pos_V(pos_v_planning_t *Pos_V);                                                                // 重置位置速度规划结构体
 float V_to_RPM(float V);                                                                                 // 速度转换成RPM
-
+float clampf_float(float v, float lo, float hi);
 void init_trajectory(pos_v_planning_t *Pos_V, float First_acceleration, float Second_acceleration, float whole_distance, float k); // 初始化轨迹生成器
 void update_trajectory(pos_v_planning_t *Pos_V);                                                                                   // 更新轨迹
 void update_trajectory_return(pos_v_planning_t *Pos_V);                                                                            // 更新轨迹（返回）

@@ -61,4 +61,5 @@ robocon2026_chassis_mecanum\position.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\position.o: STP-23L.h
 robocon2026_chassis_mecanum\position.o: Position.h
 robocon2026_chassis_mecanum\position.o: VMC.h
+robocon2026_chassis_mecanum\position.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
 robocon2026_chassis_mecanum\position.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\math.h

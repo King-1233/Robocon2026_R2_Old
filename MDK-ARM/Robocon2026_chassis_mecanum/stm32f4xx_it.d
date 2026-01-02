@@ -61,4 +61,5 @@ robocon2026_chassis_mecanum\stm32f4xx_it.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\stm32f4xx_it.o: ../MDK-ARM/STP-23L.h
 robocon2026_chassis_mecanum\stm32f4xx_it.o: ../MDK-ARM/Position.h
 robocon2026_chassis_mecanum\stm32f4xx_it.o: ../MDK-ARM/VMC.h
+robocon2026_chassis_mecanum\stm32f4xx_it.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
 robocon2026_chassis_mecanum\stm32f4xx_it.o: ../MDK-ARM/Callback.h

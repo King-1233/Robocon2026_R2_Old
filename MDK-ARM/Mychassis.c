@@ -2,19 +2,19 @@
 #include "STP-23L.h"
 #include <math.h>
 #include "VMC.h"
-uint8_t usart4_dma_buff[30];            // 遥控器接收缓冲区
-uint8_t usart5_dma_buff[104];           // JY61接收缓冲区
-uint8_t STP6_Data[194], STP2_Data[194]; // stp-23l数据缓存区
-UART_DataPack RemoteData;               // 将串口接收的数据存到这里
-Remote_Handle_t Remote_Control;         // 取出遥控器数据
-
+#include "Emm_V5.h"
+uint8_t usart4_dma_buff[30];               // 遥控器接收缓冲区
+uint8_t usart5_dma_buff[104];              // JY61接收缓冲区
+uint8_t STP6_Data[194], STP2_Data[194];    // stp-23l数据缓存区
+UART_DataPack RemoteData;                  // 将串口接收的数据存到这里
+Remote_Handle_t Remote_Control;            // 取出遥控器数据
 extern SemaphoreHandle_t remote_semaphore; // 遥控器信号量
 extern SemaphoreHandle_t Jy61_semaphore;   // JY61信号量
 TaskHandle_t Chassis_handle;
 void Chassis(void *pvParameters)
 {
     portTickType xLastWakeTime = xTaskGetTickCount();
-    Mecanum_Init(0.3f, 0.4f, 0.4f); // 初始化车辆尺寸(当前尺寸是随便填的)
+    Mecanum_Init(0.3f, 0.585f, 0.698f); // 初始化底盘参数(轮子半径，x轴距离，y轴距离)
     for (;;)
     {
         /* 遥控器任务 */
@@ -45,122 +45,19 @@ void Chassis(void *pvParameters)
         }
     }
 }
-volatile StepState_t step_state = STEP_INIT; // 初始化状态为STEP_INIT
-
-WheelArray_t wheelArray; // 底盘电机数组
-PostionArray_t Rising;   // 升降电机数组
-
-float firstmeasured_front = 0;  // 前轮升高值
-float firstmeasured_rear = 0;   // 后轮升高值
-float Secendmeasured_front = 0; // 前轮升高值
-float Secendmeasured_rear = 0;  // 后轮升高值
-// TODO: 可以根据到时候的定位方法，设置前进距离来切换step_state状态改变时机
-Chassis_Motor_expect expect_angle_3508;                   // 期望角度
-Chassis_Motor_expect expect_wheel_3508;                   // 斜坡后角度
-int32_t expect_wheel_ramp_3508[4] = {200, 200, 200, 200}; // 电机斜坡
-
-STP_23L_Data Stp_front; // 车前测距模块
-STP_23L_Data Stp_back;  // 车后测距模块
-
-int suduflag = 0;   // 速度测试标志位(用完删除)
-int heightflag = 0; // 高度测试标志位(用完删除)
-int angleflag = 0;  // 角度测试标志位(用完删除)
-TaskHandle_t Rising_Task_handle;
-void Rising_Task(void *pvParameters)
-{
-    portTickType xLastWakeTime = xTaskGetTickCount();
-    for (;;)
-    {
-        switch (step_state)
-        {
-        case STEP_FRONT_UP: // 运动状态1: 前轮上升
-            // TODO: 判断200 or 400mm
-            if (heightflag == 1)//调试使用后续删除
-            {
-                update_trajectory(&Pos_V_200_first);
-                update_trajectory(&Pos_V_200_second);
-                if (Pos_V_200_first.time_s > Pos_V_200_first.total_time && Pos_V_200_second.time_s > Pos_V_200_second.total_time)
-                {
-                    Pos_V_200_first.K = 1.0f;
-                    Pos_V_200_second.K = 1.0f;
-                    heightflag = 0;
-                    Rest_Pos_V(&Pos_V_200_first);
-                    Rest_Pos_V(&Pos_V_200_second);
-                    // step_state = STEP_MOVE_FORWARD_1;
-                }
-            }
-            break;
-			
-        case STEP_MOVE_FORWARD_1: // 运动状态2:前进
-                                  // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
-            if (Stp_front.distance < THRESHOLD_DIST_FRONT) // 使用前距离传感器判断是否到达台阶位置
-                step_state = STEP_FRONT_DOWN;              // 进入收前轮状态
-            break;
-			
-        case STEP_FRONT_DOWN: // 运动状态3:收前轮
-            if (heightflag == 1)//调试使用后续删除
-            {
-                update_trajectory_return(&Pos_V_200_first); // 收回前轮
-                if (Pos_V_200_first.time_s > Pos_V_200_first.total_time)
-                {
-                    heightflag = 0;
-                    Rest_Pos_V(&Pos_V_200_first);
-                    // step_state = STEP_MOVE_FORWARD_2;
-                }
-            }
-            break;
-			
-        case STEP_MOVE_FORWARD_2: // 运动状态4:前进
-             // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
-            if (Stp_back.distance < THRESHOLD_DIST_REAR) // 使用后距离 传感器判断是否到达台阶位置
-                                                         // step_state = STEP_REAR_DOWN;
-                break;
-
-        case STEP_REAR_DOWN: // 运动状态5:收后轮
-            if (heightflag == 1)//调试使用后续删除
-            {
-                update_trajectory_return(&Pos_V_200_second); // 收回后轮
-                if (Pos_V_200_second.time_s > Pos_V_200_second.total_time)
-                {
-                    heightflag = 0;
-                    Rest_Pos_V(&Pos_V_200_second);
-                    // step_state = STEP_COMPLETED;
-                }
-            }
-            break;
-
-        case STEP_COMPLETED: // 运动状态6:上台阶完成，恢复正常行驶模式
-                             // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
-                             // step_state = STEP_INIT; // 状态复位
-            break;
-
-        default:
-            break;
-        }
-		
-        if (angleflag)// 角度测试
-        {
-            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(firstmeasured_front);
-            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(firstmeasured_rear);
-            angleflag = 0;
-        }
-        vTaskDelayUntil(&xLastWakeTime, 1);
-    }
-}
 static const float MAX_TARGET_VEL = 16384.0f;                  // 耦合输出最大值
 static const float MIN_TARGET_VEL = -16384.0f;                 // 耦合输出最小值
-PID_t expect_vel_3508;                                         // 速度环PID
-float Kcouple = 0.07f;                                         // 同步系数
-VMC_t my_walk_vmc[4];                                          // VMC控制结构体
 double motor_torque[4];                                        // 电机输出力矩数组
 VMC_data_t my_vmc[4];                                          // VMC数据结构体
 float Feedforward[4] = {230.6f, -209.32f, 1276.3f, -1415.56f}; // 前馈力矩
-
+float Kcouple = 0.07f;                                         // 同步系数(调整同步强度)
+PID_t expect_vel_3508;                                         // 速度环PID结构体
+VMC_t my_walk_vmc[4];                                          // VMC控制结构体
 TaskHandle_t PID_Task_handle;
 void PID_Task(void *pvParameters)
 {
     portTickType xLastWakeTime = xTaskGetTickCount();
-    Motor_Init();
+    Motor_Init();                                                   // 初始化电机参数
     init_trajectory(&Pos_V_200_first, G, -G * 0.5f, 200.0f, 1.0f);  // 初始化轨迹生成器
     init_trajectory(&Pos_V_200_second, G, -G * 0.5f, 200.0f, 1.0f); // 初始化轨迹生成器
     /* 初始化行走VMC控制器 */
@@ -240,7 +137,137 @@ void Can_Send(void *pvParameters)
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
     }
 }
-float speed_ex = 0, speed_ey = 0, speed_eomega = 0;
+volatile StepState_t step_state = STEP_INIT; // 初始化状态为STEP_INIT
+
+WheelArray_t wheelArray; // 底盘电机数组
+PostionArray_t Rising;   // 升降电机数组
+
+float firstmeasured_front = 0;  // 前轮升高值
+float firstmeasured_rear = 0;   // 后轮升高值
+float Secendmeasured_front = 0; // 前轮升高值
+float Secendmeasured_rear = 0;  // 后轮升高值
+
+// TODO: 可以根据到时候的定位方法，设置前进距离来切换step_state状态改变时机
+
+Chassis_Motor_expect expect_angle_3508;                   // 期望角度
+Chassis_Motor_expect expect_wheel_3508;                   // 斜坡后角度
+int32_t expect_wheel_ramp_3508[4] = {200, 200, 200, 200}; // 电机斜坡
+
+STP_23L_Data Stp_front; // 车前测距模块
+STP_23L_Data Stp_back;  // 车后测距模块
+
+int suduflag = 0;   // 速度测试标志位(用完删除)
+int heightflag = 0; // 高度测试标志位(用完删除)
+int angleflag = 0;  // 角度测试标志位(用完删除)
+TaskHandle_t Rising_Task_handle;
+void Rising_Task(void *pvParameters)
+{
+    portTickType xLastWakeTime = xTaskGetTickCount();
+    for (;;)
+    {
+        switch (step_state)
+        {
+        case STEP_FRONT_UP: // 运动状态1: 前轮上升
+            // TODO: 判断200 or 400mm
+            if (heightflag == 1) // 调试使用后续删除
+            {
+                update_trajectory(&Pos_V_200_first);
+                update_trajectory(&Pos_V_200_second);
+                if (Pos_V_200_first.time_s > Pos_V_200_first.total_time && Pos_V_200_second.time_s > Pos_V_200_second.total_time)
+                {
+                    Pos_V_200_first.K = 1.0f;
+                    Pos_V_200_second.K = 1.0f;
+                    heightflag = 0;
+                    Rest_Pos_V(&Pos_V_200_first);
+                    Rest_Pos_V(&Pos_V_200_second);
+                    // step_state = STEP_MOVE_FORWARD_1;
+                }
+            }
+            break;
+
+        case STEP_MOVE_FORWARD_1:                          // 运动状态2:前进
+                Rising_mode.Vy=50.0f;                      // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
+            if (Stp_front.distance < THRESHOLD_DIST_FRONT)// 使用前距离传感器判断是否到达台阶位置
+			{
+			    Rising_mode.Vy=0.0f; 
+                step_state = STEP_FRONT_DOWN;              // 进入收前轮状态
+			}
+            break;
+
+        case STEP_FRONT_DOWN:    // 运动状态3:收前轮
+            if (heightflag == 1) // 调试使用后续删除
+            {
+                update_trajectory_return(&Pos_V_200_first); // 收回前轮
+                if (Pos_V_200_first.time_s > Pos_V_200_first.total_time)
+                {
+                    heightflag = 0;
+                    Rest_Pos_V(&Pos_V_200_first);
+                    // step_state = STEP_MOVE_FORWARD_2;
+                }
+            }
+            break;
+
+        case STEP_MOVE_FORWARD_2:                        // 运动状态4:前进
+                                                         // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
+            if (Stp_back.distance < THRESHOLD_DIST_REAR) // 使用后距离 传感器判断是否到达台阶位置
+                                                         // step_state = STEP_REAR_DOWN;
+                break;
+
+        case STEP_REAR_DOWN:     // 运动状态5:收后轮
+            if (heightflag == 1) // 调试使用后续删除
+            {
+                update_trajectory_return(&Pos_V_200_second); // 收回后轮
+                if (Pos_V_200_second.time_s > Pos_V_200_second.total_time)
+                {
+                    heightflag = 0;
+                    Rest_Pos_V(&Pos_V_200_second);
+                    // step_state = STEP_COMPLETED;
+                }
+            }
+            break;
+
+        case STEP_COMPLETED: // 运动状态6:上台阶完成，恢复正常行驶模式
+                             // TODO: 控制车辆前进，现在阶段可跑延时，后面根据定位系统设置前进距离，或者结合传感器
+                             // step_state = STEP_INIT; // 状态复位
+            break;
+
+        default:
+            break;
+        }
+
+        if (angleflag) // 角度测试
+        {
+            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(firstmeasured_front);
+            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(firstmeasured_rear);
+            angleflag = 0;
+        }
+        vTaskDelayUntil(&xLastWakeTime, 1);
+    }
+}
+Emm_V5_t motor;
+int Emmflag = 0;
+TaskHandle_t Interface_Task_handle;
+void Interface_Task(void *pvParameters)
+{
+    Emm_V5_En_Control(1, 1, 0);
+    motor.dir = 0;
+    portTickType xLastWakeTime = xTaskGetTickCount();
+    for (;;)
+    {
+        if (Emmflag)
+        {
+            if (HAL_UART_GetState(&huart3) == HAL_UART_STATE_READY)
+            {
+                Emm_V5_Pos_Control(1, motor.dir, motor.vel, motor.acc, motor.pos, 0, 0);
+            }
+            Emmflag = 0;
+        }
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(2));
+    }
+}
+
+Speed3D_t Rising_mode;
+Speed3D_t Traveling_mode;
 TaskHandle_t Remote_handle;
 void Remote_Task(void *pvParameters)
 {
@@ -250,21 +277,27 @@ void Remote_Task(void *pvParameters)
 
         if (step_state == STEP_INIT)
         {
-            speed_ex = map_to_speed(Remote_Control.Ex);
-            speed_ey = map_to_speed(Remote_Control.Ey);
-            speed_eomega = map_to_speed(Remote_Control.Eomega);
-            wheel_speed = Mecanum_Inverse_O_Motor(speed_ex, speed_ey, speed_eomega);
-        }
+            Traveling_mode.Vx = map_to_speed(Remote_Control.Ex);
+            Traveling_mode.Vy = map_to_speed(Remote_Control.Ey);
+            Traveling_mode.Omega = map_to_speed(Remote_Control.Eomega);
+            wheel_speed = Mecanum_Inverse_O_Motor(Traveling_mode.Vx, Traveling_mode.Vy, Traveling_mode.Omega);
+        } 
         else
         {
-            speed_ex = 0;
-            speed_ey = 0;
-            speed_eomega = 0;
+            Traveling_mode.Vx = 0;
+            Traveling_mode.Vy = 0;
+            Traveling_mode.Omega = 0;
+			wheel_speed=Mecanum_Inverse_O_Motor(Rising_mode.Vx,Rising_mode.Vy,Rising_mode.Omega);
         }
+		
         if (Remote_Control.Key_Control && Remote_Control.Key_Control->UNUSED4)
         {
             step_state = STEP_FRONT_UP;
         }
+		if(Remote_Control.Key_Control && Remote_Control.Key_Control->Left_Key_Down)
+		{
+			step_state++;
+		}
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(2));
     }
 }
@@ -272,14 +305,6 @@ void UpdateKey(Remote_Handle_t *xx)
 { // 遥控器数据更新
     xx->Second = xx->First;
     xx->First = *xx->Key_Control;
-}
-float clampf_float(float v, float lo, float hi)
-{
-    if (v < lo)
-        return lo;
-    if (v > hi)
-        return hi;
-    return v;
 }
 /**
  * 将遥控器输入值映射到速度值
@@ -296,14 +321,9 @@ static float map_to_speed(int16_t rc_value)
     // 输入限幅
     if (rc_value < RC_MIN)
         rc_value = RC_MIN;
-    else if (rc_value > RC_MAX)
+	else if (rc_value > RC_MAX)
         rc_value = RC_MAX;
     return ((float)(rc_value - RC_MIN) * (SPEED_MAX - SPEED_MIN)) / (RC_MAX - RC_MIN) + SPEED_MIN;
-}
-// 封装角度比较的函数
-int check_angle_within_error_range(float angle1, float angle2)
-{
-    return fabs(angle1 - angle2) < 8192.0f;
 }
 static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, int dirction1, int dirction2) // 升降电机位置同步耦合
 {
