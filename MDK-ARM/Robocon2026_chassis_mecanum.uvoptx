@@ -267,12 +267,17 @@
         <Ww>
           <count>21</count>
           <WinNumber>1</WinNumber>
-          <ItemText>\\Robocon2026_chassis_mecanum\Position.c\Pos_V_200_first.whole_distance,0x0A</ItemText>
+          <ItemText>\\Robocon2026_chassis_mecanum\Mychassis.c\expect_vel_3508</ItemText>
         </Ww>
         <Ww>
           <count>22</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Angle,0x0A</ItemText>
+          <ItemText>\\Robocon2026_chassis_mecanum\Mychassis.c\wheelArray.wheels[3].hcan</ItemText>
+        </Ww>
+        <Ww>
+          <count>23</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>CAN1_txdata,0x0A</ItemText>
         </Ww>
       </WatchWindow1>
       <WatchWindow2>

@@ -49,9 +49,9 @@ typedef struct
     uint32_t ID;                                  // 电机期望的CAN ID (e.g., 0x201)
     
     // --- 零位校准/位置计算字段 ---
-    uint16_t offset;                // 第一次接收到的原始角度值
+    int32_t offset;                // 第一次接收到的原始角度值
     uint8_t ready;                  // 零位校准标志 (0: 未校准, 1: 已校准)
-    int16_t actual_pos;          // 减去offset后的实际相对位置 (New!)
+    int32_t actual_pos;          // 减去offset后的实际相对位置 (New!)
 } Wheel_t;
 
 // 单个轮子的结构体
@@ -64,9 +64,9 @@ typedef struct
     uint32_t ID;                                  // 电机期望的CAN ID (e.g., 0x201)
     
     // --- 零位校准/位置计算字段 ---
-    uint16_t offset;                // 第一次接收到的原始角度值
+    int32_t offset;                // 第一次接收到的原始角度值
     uint8_t ready;                  // 零位校准标志 (0: 未校准, 1: 已校准)
-    int16_t actual_pos;          // 减去offset后的实际相对位置 (New!)
+    int32_t actual_pos;          // 减去offset后的实际相对位置 (New!)
 } Postion_Contrl_t;
 typedef struct
 {

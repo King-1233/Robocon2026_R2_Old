@@ -50,7 +50,7 @@ static const float MIN_TARGET_VEL = -16384.0f;                 // 耦合输出�
 double motor_torque[4];                                        // 电机输出力矩数组
 VMC_data_t my_vmc[4];                                          // VMC数据结构体
 float Feedforward[4] = {230.6f, -209.32f, 1276.3f, -1415.56f}; // 前馈力矩
-float Kcouple = 0.0f;                                         // 同步系数(调整同步强度)
+float Kcouple = 0.0f;                                          // 同步系数(调整同步强度)
 PID_t expect_vel_3508;                                         // 速度环PID结构体
 VMC_t my_walk_vmc[4];                                          // VMC控制结构体
 TaskHandle_t PID_Task_handle;
@@ -71,10 +71,10 @@ void PID_Task(void *pvParameters)
     PID_Init(&wheelArray.wheels[2].wheel_PID, 16.0f, 0.2f, 0.0f, 100000.0f, 16384.0f);
     PID_Init(&wheelArray.wheels[3].wheel_PID, 16.0f, 0.2f, 0.0f, 100000.0f, 16384.0f);
     /* 初始化升降电机位置环PID */
-    PID_Init(&Rising.Postion[0].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
-    PID_Init(&Rising.Postion[1].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
-    PID_Init(&Rising.Postion[2].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
-    PID_Init(&Rising.Postion[3].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
+    PID_Init(&Rising.Postion[0].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[1].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[2].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[3].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 16384.0f);
     /* 初始化升降电机速度环PID */
     PID_Init(&expect_vel_3508.expect_vel[0], 25.0f, 0.15f, 0.0f, 100000.0f, 16384.0f);
     PID_Init(&expect_vel_3508.expect_vel[1], 25.0f, 0.15f, 0.0f, 100000.0f, 16384.0f);
@@ -93,7 +93,7 @@ void PID_Task(void *pvParameters)
         }
         /* 升降电机控制同步耦合+位置速度加速度规划 */
       SyncPair_Update(0, 1, Pos_V_200_first.X_motor_angle, Pos_V_200_first.V_target, 1, -1);
-      SyncPair_Update(2, 3, Pos_V_200_second.X_motor_angle, Pos_V_200_second.V_target,1, -1);
+      SyncPair_Update(2, 3, Pos_V_200_first.X_motor_angle, Pos_V_200_second.V_target,1, -1);
         // SyncPair_Update(0, 1, expect_angle_3508.front_two_wheel_target,0.0f, -1, 1);
         // SyncPair_Update(2, 3, expect_angle_3508.rear_two_wheel_target, 0.0f, -1, 1);
         /* VMC模式计算升降电机力矩输出 */
@@ -339,8 +339,8 @@ static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, 
     float base_q = Rising.Postion[idx_q].Postion_PID.pid_out;
 
     /* 位置差与死区判断 */
-    float pos_f = (float)Rising.Postion[idx_f].motor_wheel_3508.Angle;
-    float pos_q = (float)Rising.Postion[idx_q].motor_wheel_3508.Angle;
+    float pos_f = (float)Rising.Postion[idx_f].actual_pos;
+    float pos_q = (float)Rising.Postion[idx_q].actual_pos;
     float coupling_f = 0.0f;
     float coupling_q = 0.0f;
     coupling_f = dirction1 * Kcouple * (pos_q + pos_f);
