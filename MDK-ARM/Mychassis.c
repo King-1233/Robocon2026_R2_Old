@@ -50,7 +50,7 @@ static const float MIN_TARGET_VEL = -16384.0f;                 // 耦合输出�
 double motor_torque[4];                                        // 电机输出力矩数组
 VMC_data_t my_vmc[4];                                          // VMC数据结构体
 float Feedforward[4] = {230.6f, -209.32f, 1276.3f, -1415.56f}; // 前馈力矩
-float Kcouple = 0.07f;                                         // 同步系数(调整同步强度)
+float Kcouple = 0.0f;                                         // 同步系数(调整同步强度)
 PID_t expect_vel_3508;                                         // 速度环PID结构体
 VMC_t my_walk_vmc[4];                                          // VMC控制结构体
 TaskHandle_t PID_Task_handle;
@@ -71,15 +71,15 @@ void PID_Task(void *pvParameters)
     PID_Init(&wheelArray.wheels[2].wheel_PID, 16.0f, 0.2f, 0.0f, 100000.0f, 16384.0f);
     PID_Init(&wheelArray.wheels[3].wheel_PID, 16.0f, 0.2f, 0.0f, 100000.0f, 16384.0f);
     /* 初始化升降电机位置环PID */
-    PID_Init(&Rising.Postion[0].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
-    PID_Init(&Rising.Postion[1].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
-    PID_Init(&Rising.Postion[2].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
-    PID_Init(&Rising.Postion[3].Postion_PID, 7.0f, 0.0f, 25.0f, 100000.0f, 16384.0f);
+    PID_Init(&Rising.Postion[0].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
+    PID_Init(&Rising.Postion[1].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
+    PID_Init(&Rising.Postion[2].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
+    PID_Init(&Rising.Postion[3].Postion_PID, 0.03f, 0.0f, 0.0f, 100000.0f, 9000.0f);
     /* 初始化升降电机速度环PID */
-    PID_Init(&expect_vel_3508.expect_vel[0], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
-    PID_Init(&expect_vel_3508.expect_vel[1], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
-    PID_Init(&expect_vel_3508.expect_vel[2], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
-    PID_Init(&expect_vel_3508.expect_vel[3], 1.0f, 0.001f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[0], 25.0f, 0.15f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[1], 25.0f, 0.15f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[2], 25.0f, 0.15f, 0.0f, 100000.0f, 16384.0f);
+    PID_Init(&expect_vel_3508.expect_vel[3], 25.0f, 0.15f, 0.0f, 100000.0f, 16384.0f);
     for (;;)
     {
 
@@ -92,8 +92,8 @@ void PID_Task(void *pvParameters)
             }
         }
         /* 升降电机控制同步耦合+位置速度加速度规划 */
-        SyncPair_Update(0, 1, Pos_V_200_first.X_motor_angle, Pos_V_200_first.V_target, -1, 1);
-        SyncPair_Update(2, 3, Pos_V_200_second.X_motor_angle, Pos_V_200_second.V_target, -1, 1);
+      SyncPair_Update(0, 1, Pos_V_200_first.X_motor_angle, Pos_V_200_first.V_target, 1, -1);
+      SyncPair_Update(2, 3, Pos_V_200_second.X_motor_angle, Pos_V_200_second.V_target,1, -1);
         // SyncPair_Update(0, 1, expect_angle_3508.front_two_wheel_target,0.0f, -1, 1);
         // SyncPair_Update(2, 3, expect_angle_3508.rear_two_wheel_target, 0.0f, -1, 1);
         /* VMC模式计算升降电机力矩输出 */
@@ -120,10 +120,15 @@ void Can_Send(void *pvParameters)
         /* 发送升降电机控制信号 */
         if (!VMCmode) // 在上台阶状态
         {
-            CAN2_txdata[0] = expect_vel_3508.expect_vel[0].pid_out + Pos_V_200_first.K * Feedforward[0];
-            CAN2_txdata[1] = expect_vel_3508.expect_vel[1].pid_out + Pos_V_200_first.K * Feedforward[1];
-            CAN2_txdata[2] = expect_vel_3508.expect_vel[2].pid_out + Pos_V_200_first.K * Feedforward[2];
-            CAN2_txdata[3] = expect_vel_3508.expect_vel[3].pid_out + Pos_V_200_first.K * Feedforward[3];
+//            CAN2_txdata[0] = expect_vel_3508.expect_vel[0].pid_out + Pos_V_200_first.K * Feedforward[0];
+//            CAN2_txdata[1] = expect_vel_3508.expect_vel[1].pid_out + Pos_V_200_first.K * Feedforward[1];
+//            CAN2_txdata[2] = expect_vel_3508.expect_vel[2].pid_out + Pos_V_200_first.K * Feedforward[2];
+//            CAN2_txdata[3] = expect_vel_3508.expect_vel[3].pid_out + Pos_V_200_first.K * Feedforward[3];
+			
+			CAN2_txdata[0] = expect_vel_3508.expect_vel[0].pid_out ;
+            CAN2_txdata[1] = expect_vel_3508.expect_vel[1].pid_out ;
+            CAN2_txdata[2] = expect_vel_3508.expect_vel[2].pid_out ;
+            CAN2_txdata[3] = expect_vel_3508.expect_vel[3].pid_out ;
         }
         else // 平时状态的悬挂VMC控制
         {
@@ -328,9 +333,9 @@ static float map_to_speed(int16_t rc_value)
 static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, int dirction1, int dirction2) // 升降电机位置同步耦合
 {
     /* 位置外环：只调用一次位置 PID，得到基准速度目标 */
-    PID_Control(Rising.Postion[idx_f].motor_wheel_3508.Angle, dirction1 * target, &Rising.Postion[idx_f].Postion_PID);
+    PID_Control(Rising.Postion[idx_f].actual_pos, dirction1 * target, &Rising.Postion[idx_f].Postion_PID);
     float base_f = Rising.Postion[idx_f].Postion_PID.pid_out;
-    PID_Control(Rising.Postion[idx_q].motor_wheel_3508.Angle, dirction2 * target, &Rising.Postion[idx_q].Postion_PID);
+    PID_Control(Rising.Postion[idx_q].actual_pos, dirction2 * target, &Rising.Postion[idx_q].Postion_PID);
     float base_q = Rising.Postion[idx_q].Postion_PID.pid_out;
 
     /* 位置差与死区判断 */
@@ -342,9 +347,11 @@ static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, 
     coupling_q = dirction2 * Kcouple * (pos_f + pos_q); /* 对称施加，避免整体偏移 */
 
     /* 最终速度目标并限幅 */
-    float target_vel_f = clampf_float(base_f + coupling_f + V_to_RPM(V_target), MIN_TARGET_VEL, MAX_TARGET_VEL);
-    float target_vel_q = clampf_float(base_q + coupling_q + V_to_RPM(V_target), MIN_TARGET_VEL, MAX_TARGET_VEL);
+    //float target_vel_f = clampf_float(base_f + coupling_f + V_to_RPM(V_target), MIN_TARGET_VEL, MAX_TARGET_VEL);
+    //float target_vel_q = clampf_float(base_q + coupling_q + V_to_RPM(V_target), MIN_TARGET_VEL, MAX_TARGET_VEL);
 
+	float target_vel_f = clampf_float(base_f + coupling_f, MIN_TARGET_VEL, MAX_TARGET_VEL);
+    float target_vel_q = clampf_float(base_q + coupling_q, MIN_TARGET_VEL, MAX_TARGET_VEL);
     /* 速度内环：下发到各自速度 PID（一次） */
     PID_Control(Rising.Postion[idx_f].motor_wheel_3508.Speed, target_vel_f, &expect_vel_3508.expect_vel[idx_f]);
     PID_Control(Rising.Postion[idx_q].motor_wheel_3508.Speed, target_vel_q, &expect_vel_3508.expect_vel[idx_q]);
