@@ -24,16 +24,16 @@
 #define ANGLE2RAD(x) ((x) / 180.0f * PI)
 /*弧度制转换为角度制*/
 #define RAD2ANGLE(x) ((x) / PI * 180.0f)
-#define GEAR_DIAMETER 66.0f         // 齿轮直径，单位：mm
-#define ENCODER_RESOLUTION 8192     // 电机屁股每圈的编码器值
-#define GEAR_REDUCTION_RATIO 19     // 电机减速比
-#define LPF_ALPHA 0.1f			    // 一阶低通滤波系数 (0.0 ~ 1.0)，越小滤波越强但也越滞后
-#define THRESHOLD_DIST_FRONT  120   // 前测距阈值 (mm)
-#define THRESHOLD_DIST_REAR   100   // 后测距阈值 (mm)
-#define ERROR_TOLERANCE_ANGLE 1000  // 电机角度误差容忍度
-#define TIME_DONE_DELAY_MS    200   // 完成后继续冲刺的时间 (ms)
+#define GEAR_DIAMETER 66.0f     // 齿轮直径，单位：mm
+#define ENCODER_RESOLUTION 8192 // 电机屁股每圈的编码器值
+#define GEAR_REDUCTION_RATIO 19 // 电机减速比
+#define LPF_ALPHA 0.1f          // 一阶低通滤波系数 (0.0 ~ 1.0)，越小滤波越强但也越滞后
+// #define THRESHOLD_DIST_FRONT  120   // 前测距阈值 (mm)
+// #define THRESHOLD_DIST_REAR   130   // 后测距阈值 (mm)
+#define ERROR_TOLERANCE_ANGLE 1000 // 电机角度误差容忍度
+#define TIME_DONE_DELAY_MS 200     // 完成后继续冲刺的时间 (ms)
 #define M_PI 3.14159265358979323846f
-#define G 9.8f                                           //重力常数G
+#define G 9.8f // 重力常数G
 
 /**
  * @brief RM3508轮子结构体
@@ -42,16 +42,16 @@
 typedef struct
 {
     RM3508_TypeDef motor_wheel_3508; // 电机基础数据
-    PID wheel_PID;                  // PID 控制器参数
-	
+    PID wheel_PID;                   // PID 控制器参数
+
     // --- 新增的CAN/状态字段 ---
-    CAN_HandleTypeDef *hcan;        // 指向对应的CAN句柄 (e.g., &hcan1)
-    uint32_t ID;                                  // 电机期望的CAN ID (e.g., 0x201)
-    
+    CAN_HandleTypeDef *hcan; // 指向对应的CAN句柄 (e.g., &hcan1)
+    uint32_t ID;             // 电机期望的CAN ID (e.g., 0x201)
+
     // --- 零位校准/位置计算字段 ---
-    int32_t offset;                // 第一次接收到的原始角度值
-    uint8_t ready;                  // 零位校准标志 (0: 未校准, 1: 已校准)
-    int32_t actual_pos;          // 减去offset后的实际相对位置 (New!)
+    int32_t offset;     // 第一次接收到的原始角度值
+    uint8_t ready;      // 零位校准标志 (0: 未校准, 1: 已校准)
+    int32_t actual_pos; // 减去offset后的实际相对位置 (New!)
 } Wheel_t;
 
 // 单个轮子的结构体
@@ -59,14 +59,14 @@ typedef struct
 {
     RM3508_TypeDef motor_wheel_3508; // 电机相关的定义
     PID Postion_PID;                 // PID 控制器参数
-	// --- 新增的CAN/状态字段 ---
-    CAN_HandleTypeDef *hcan;        // 指向对应的CAN句柄 (e.g., &hcan1)
-    uint32_t ID;                                  // 电机期望的CAN ID (e.g., 0x201)
-    
+                                     // --- 新增的CAN/状态字段 ---
+    CAN_HandleTypeDef *hcan;         // 指向对应的CAN句柄 (e.g., &hcan1)
+    uint32_t ID;                     // 电机期望的CAN ID (e.g., 0x201)
+
     // --- 零位校准/位置计算字段 ---
-    int32_t offset;                // 第一次接收到的原始角度值
-    uint8_t ready;                  // 零位校准标志 (0: 未校准, 1: 已校准)
-    int32_t actual_pos;          // 减去offset后的实际相对位置 (New!)
+    int32_t offset;     // 第一次接收到的原始角度值
+    uint8_t ready;      // 零位校准标志 (0: 未校准, 1: 已校准)
+    int32_t actual_pos; // 减去offset后的实际相对位置 (New!)
 } Postion_Contrl_t;
 typedef struct
 {
@@ -75,24 +75,24 @@ typedef struct
 // 四个轮子的结构体
 typedef struct
 {
-    Wheel_t wheels[4];         // 数组来存放四个轮子的结构体
+    Wheel_t wheels[4]; // 数组来存放四个轮子的结构体
 } WheelArray_t;
 typedef struct
 {
     float front_two_wheel_target;
-    float  rear_two_wheel_target;
-	} Chassis_Motor_expect;//电机期望目标
+    float rear_two_wheel_target;
+} Chassis_Motor_expect; // 电机期望目标
 
 typedef struct
 {
     PID expect_vel[4];
-}PID_t;                               //速度环PID结构体
+} PID_t; // 速度环PID结构体
 
 typedef struct
 {
-    int idx_f;          // 前一个轮子索引
-    int idx_q;        // 后一个轮子索引
-    float *target;  // 指向对应轮对的期望角度变量
+    int idx_f;     // 前一个轮子索引
+    int idx_q;     // 后一个轮子索引
+    float *target; // 指向对应轮对的期望角度变量
     float ramp;    // 对应该轮对的斜坡参数
 } WheelPairCfg_t;
 #pragma pack(1)
@@ -125,7 +125,6 @@ typedef struct
     uint8_t end;
 } UART_DataPack;
 
-
 #pragma pack()
 
 typedef struct
@@ -146,69 +145,92 @@ typedef enum
     AUTO,
 } ChassisMode;
 
-typedef struct {
-float target_p;
-float target_v;
-}VMC_data_t;
+typedef struct
+{
+    float target_p;
+    float target_v;
+} VMC_data_t;
 // 在全局区域添加状态定义
-typedef enum {
-    STEP_INIT = 0,          // 初始状态
-    STEP_FRONT_UP,          // 四轮上升
-    STEP_MOVE_FORWARD_1,    // 前轮前进到台阶上方
-    STEP_FRONT_DOWN,        // 收回前轮
-    STEP_MOVE_FORWARD_2,    // 后轮前进到台阶上方
-    STEP_REAR_DOWN,         // 收回后轮
-    STEP_COMPLETED          // 完成上台阶
+typedef enum
+{
+    STEP_INIT = 0,       // 初始状态
+    STEP_FRONT_UP,       // 四轮上升
+    STEP_MOVE_FORWARD_1, // 前轮前进到台阶上方
+    STEP_FRONT_DOWN,     // 收回前轮
+    STEP_MOVE_FORWARD_2, // 后轮前进到台阶上方
+    STEP_REAR_DOWN,      // 收回后轮
+    STEP_COMPLETED       // 完成上台阶
 } StepState_t;
-// 虚拟悬挂结构体
-typedef struct {
-    int16_t TargetTorque;       // 目标力矩：3号设负值，4号设正值
-    float   AdmittanceGain;     // 导纳增益：建议从 0.05 开始调试
-    int32_t MaxExtensionPos;    // 最大向下伸长角度（绝对坐标）
-    int32_t MinRetractionPos;   // 最小向上收缩角度（绝对坐标）
-    
-    // 运行时变量
-    int32_t DynamicTargetPos;   // 最终输出给位置PID的目标值
-    float   FilteredCurrent;    // 滤波后的电流
-} VirtualSusp_t;
-typedef struct {
- uint8_t dir;
- uint16_t vel;
- uint8_t  acc;
- uint32_t pos;
- bool raF;
-}Emm_V5_t;		
-typedef struct {
-	float Vx;
-	float Vy;
-	float Omega;
-}Speed3D_t;
 
+// 下台阶状态定义
+typedef enum
+{
+    STEP_DOWN_INIT = 0,   // 初始状态
+    STEP_MOVE_BACKWARD,   // 后退到台阶下方
+    STEP_REAR_RELEASE,    // 放后轮
+    STEP_MOVE_BACKWARD_1, // 后退
+    STEP_FRONT_RELEASE,   // 放前轮
+    STEP_MOVE_BACKWARD_2, // 后退
+    STEP_ALL_RETRACT,     // 全部回收
+    STEP_DOWN_COMPLETED   // 完成下台阶
+} StepDownState_t;
+
+// 虚拟悬挂结构体
+typedef struct
+{
+    int16_t TargetTorque;     // 目标力矩：3号设负值，4号设正值
+    float AdmittanceGain;     // 导纳增益：建议从 0.05 开始调试
+    int32_t MaxExtensionPos;  // 最大向下伸长角度（绝对坐标）
+    int32_t MinRetractionPos; // 最小向上收缩角度（绝对坐标）
+
+    // 运行时变量
+    int32_t DynamicTargetPos; // 最终输出给位置PID的目标值
+    float FilteredCurrent;    // 滤波后的电流
+} VirtualSusp_t;
+typedef struct
+{
+    uint8_t dir;
+    uint16_t vel;
+    uint8_t acc;
+    uint32_t pos;
+    bool raF;
+} Emm_V5_t;
+typedef struct
+{
+    float Vx;
+    float Vy;
+    float Omega;
+} Speed3D_t;
+extern uint8_t STP5_Data[194], STP3_Data[194];
+extern STP_23L_Data Stp_front_down;
+extern STP_23L_Data Stp_back_down;
+extern Chassis_Motor_expect expect_angle_3508; // 期望角度
+extern Chassis_Motor_expect expect_wheel_3508; // 斜坡后角度
 extern PostionArray_t Rising;
 extern WheelArray_t wheelArray;
 extern uint8_t usart4_dma_buff[30];
 extern uint8_t usart5_dma_buff[104];
-extern uint8_t STP6_Data[194],STP2_Data[194];
-extern STP_23L_Data Stp_back;	
-extern STP_23L_Data Stp_front;
-extern Speed3D_t Rising_mode,traveling_mode;
+extern uint8_t STP6_Data[194], STP2_Data[194];
+extern STP_23L_Data Stp_back_up;
+extern STP_23L_Data Stp_front_up;
+extern Speed3D_t Rising_mode, traveling_mode;
 extern double motor_torque[4];
-extern VMC_t my_walk_vmc[4];   
-extern VMC_data_t my_vmc[4];    
+extern VMC_t my_walk_vmc[4];
+extern VMC_data_t my_vmc[4];
 extern TaskHandle_t Chassis_handle;
 extern TaskHandle_t Can_Send_handle;
 extern TaskHandle_t PID_Task_handle;
 extern TaskHandle_t Rising_Task_handle;
-extern TaskHandle_t Remote_handle;    
+extern TaskHandle_t Remote_handle;
 extern TaskHandle_t Interface_Task_handle;
-void UpdateKey(Remote_Handle_t *xx);// 遥控器数据更新
-float clampf_float(float v, float lo, float hi);// 浮点数限幅
+void UpdateKey(Remote_Handle_t *xx);             // 遥控器数据更新
+float clampf_float(float v, float lo, float hi); // 浮点数限幅
 void PID_Task(void *pvParameters);
 void Can_Send(void *pvParameters);
 void Chassis(void *pvParameters);
 void Rising_Task(void *pvParameters);
 void Remote_Task(void *pvParameters);
 void Interface_Task(void *pvParameters);
-static  float map_to_speed(int16_t rc_value);// 遥控器值映射到速度
-static void SyncPair_Update(int idx_f, int idx_q, float target, float V_target, int dirction1,int dirction2);// 升降电机位置同步耦合
+static float map_to_speed(int16_t rc_value);                                                   // 遥控器值映射到速度
+static void SyncPair_Update(int idx_f, int idx_q, float target, int dirction1, int dirction2); // 升降电机位置同步耦合
 #endif

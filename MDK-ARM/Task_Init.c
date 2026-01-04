@@ -16,14 +16,18 @@ void Task_Init(void)
     // USART4 初始化 遥控器
     __HAL_UART_ENABLE_IT(&huart4, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart4, usart4_dma_buff, sizeof(usart4_dma_buff));
-    // USART5 初始化 JY61
-	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
-    HAL_UART_Receive_DMA(&huart5, usart5_dma_buff, sizeof(usart5_dma_buff));
+//    // USART5 初始化 JY61
+//	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
+//    HAL_UART_Receive_DMA(&huart5, usart5_dma_buff, sizeof(usart5_dma_buff));
 	// USART2 初始化 STP-23L
     __HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart6, STP6_Data, sizeof(STP6_Data));
     __HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart2, STP2_Data, sizeof(STP2_Data));
+//	__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
+//    HAL_UART_Receive_DMA(&huart3, STP3_Data, sizeof(STP3_Data));
+//	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
+//    HAL_UART_Receive_DMA(&huart5, STP5_Data, sizeof(STP5_Data));
     xTaskCreate(Chassis,
                 "Chassis",
                 256,

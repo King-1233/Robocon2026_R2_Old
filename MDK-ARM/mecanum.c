@@ -22,10 +22,15 @@ Wheel_Speed_t Mecanum_Inverse_O_Motor(float vx, float vy, float omega)//运动�
     Wheel_Speed_t w;
     float L = wheel_Lx+wheel_Ly; // 轮子到车体中心的距离
     /* 计算每轮角速度 */
-float w1_rad = (vy + vx + L * omega) / wheel_R;
-float w2_rad = (vy  - vx + L * omega) / wheel_R;
-float w3_rad = (-vy - vx+ L * omega) / wheel_R;
-float w4_rad = (-vy +vx+ L * omega) / wheel_R;
+//float w1_rad = (vy + vx + L * omega) / wheel_R;
+//float w2_rad = (vy  - vx + L * omega) / wheel_R;
+//float w3_rad = (-vy - vx+ L * omega) / wheel_R;
+//float w4_rad = (-vy +vx+ L * omega) / wheel_R;
+	
+float w1_rad = (vx + vy + L * omega) / wheel_R;   // FR
+float w2_rad = (vx - vy + L * omega) / wheel_R;   // FL
+float w3_rad =(-vx - vy + L * omega) / wheel_R;   // BL
+float w4_rad =(-vx + vy + L * omega) / wheel_R;   // BR
     /* 角速度转换为转速 */
     float rad2rpm = 60.0f / (2.0f * M_PI);
     w.w1 = w1_rad * rad2rpm; // 左前轮转速
