@@ -60,7 +60,6 @@
 "robocon2026_chassis_mecanum\callback.o"
 "robocon2026_chassis_mecanum\mychassis.o"
 "robocon2026_chassis_mecanum\mecanum.o"
-"robocon2026_chassis_mecanum\vmc.o"
 "robocon2026_chassis_mecanum\position.o"
 --strict --scatter "Robocon2026_chassis_mecanum\Robocon2026_chassis_mecanum.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols

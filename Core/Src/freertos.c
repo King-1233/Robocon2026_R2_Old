@@ -36,7 +36,6 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 SemaphoreHandle_t remote_semaphore;
-SemaphoreHandle_t Jy61_semaphore;
 
 /* USER CODE END PD */
 
@@ -101,7 +100,6 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
 	remote_semaphore=xSemaphoreCreateBinary();
-	Jy61_semaphore =xSemaphoreCreateBinary();
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */

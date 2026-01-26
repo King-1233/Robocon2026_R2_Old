@@ -202,8 +202,8 @@ typedef struct
     float Omega;
 } Speed3D_t;
 extern uint8_t STP5_Data[194], STP3_Data[194];
-extern STP_23L_Data Stp_front_down;
-extern STP_23L_Data Stp_back_down;
+
+
 extern Chassis_Motor_expect expect_angle_3508; // 期望角度
 extern Chassis_Motor_expect expect_wheel_3508; // 斜坡后角度
 extern PostionArray_t Rising;
@@ -211,12 +211,8 @@ extern WheelArray_t wheelArray;
 extern uint8_t usart4_dma_buff[30];
 extern uint8_t usart5_dma_buff[104];
 extern uint8_t STP6_Data[194], STP2_Data[194];
-extern STP_23L_Data Stp_back_up;
-extern STP_23L_Data Stp_front_up;
+extern STP_23L_Data Stp_Up_Front,Stp_Up_Back,Stp_Down_Front,Stp_Down_Back;
 extern Speed3D_t Rising_mode, traveling_mode;
-extern double motor_torque[4];
-extern VMC_t my_walk_vmc[4];
-extern VMC_data_t my_vmc[4];
 extern TaskHandle_t Chassis_handle;
 extern TaskHandle_t Can_Send_handle;
 extern TaskHandle_t PID_Task_handle;
