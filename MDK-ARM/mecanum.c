@@ -43,56 +43,21 @@ double hypotenuse(float a, float b)//求斜边
 {
     return sqrt(a * a + b * b);
 }
-//void Odometry_UpdateFromRPMs(Pose_t *pose, double w1_rpm, double w2_rpm, double w3_rpm, double w4_rpm, double dt) // 据转速根跟新里程计
-//{
-//    // 1) RPM -> rad/s
-//    float32_t w1 = (float32_t)(w1_rpm * RPM_TO_RAD_PER_SEC);
-//    float32_t w2 = (float32_t)(w2_rpm * RPM_TO_RAD_PER_SEC);
-//    float32_t w3 = (float32_t)(w3_rpm * RPM_TO_RAD_PER_SEC);
-//    float32_t w4 = (float32_t)(w4_rpm * RPM_TO_RAD_PER_SEC);
+void Odometry_UpdateFromRPMs(Speed_t *speed, double w1_rpm, double w2_rpm,
+                             double w3_rpm, double w4_rpm)
+{
+    /* 将 RPM 转为 rad/s */
+    double w1 = w1_rpm * RPM_TO_RAD_PER_SEC;
+    double w2 = w2_rpm * RPM_TO_RAD_PER_SEC;
+    double w3 = w3_rpm * RPM_TO_RAD_PER_SEC;
+    double w4 = w4_rpm * RPM_TO_RAD_PER_SEC;
 
-//    // 2) 计算底盘速度
-//    float32_t R4 = (float32_t)wheel_R / 4.0f;
-//    float32_t vx = R4 * (w2 + w1 - w3 - w4);
-//    float32_t vy = R4 * (w1 - w2 - w3 + w4);
-//    float32_t L = (float32_t)hypotenuse(wheel_Lx, wheel_Ly);
-//    float32_t omega = (float32_t)(wheel_R / (4.0f * L)) * (+w1 + w2 + w3 + w4);
+    double L = (double)(wheel_Lx + wheel_Ly);
+    if (L == 0.0 || wheel_R == 0.0f)
+        return;
 
-//    // 3) 微分量
-//    float32_t dx_b, dy_b;
-
-//    if (fabsf(omega) < 1e-8f)
-//    { 
-//        dx_b = vx * dt;
-//        dy_b = vy * dt;
-//    }
-//    else // 旋转对位移的影响
-//    {
-//        float32_t wd = omega * dt;
-//        float32_t sin_wd = arm_sin_f32(wd);
-//        float32_t cos_wd = arm_cos_f32(wd);
-
-//        dx_b = (vx * sin_wd + vy * (1.0f - cos_wd)) / omega;
-//        dy_b = (-vx * (1.0f - cos_wd) + vy * sin_wd) / omega;
-//    }
-//    dx_b = Kalman1D_Update(&kf_dx, dx_b);
-//    dy_b = Kalman1D_Update(&kf_dy, dy_b);
-
-//    // 4)旋转矩阵
-//    float32_t cos_th = arm_cos_f32(JY61.Angle.Yaw);
-//    float32_t sin_th = arm_sin_f32(JY61.Angle.Yaw);
-
-//    float32_t dx = cos_th * dx_b - sin_th * dy_b;
-//    float32_t dy = sin_th * dx_b + cos_th * dy_b;
-
-//    float x_measured = pose->x + dx; //
-//    float y_measured = pose->y + dy;
-//    pose->x = Kalman1D_Update(&kf_x, x_measured);
-//    pose->y = Kalman1D_Update(&kf_y, y_measured);
-//    x = pose->x * 1000;
-//    y = pose->y * 1000;
-//    pose->theta = omega * dt;
-
-//    pose->theta = normalize_angle((float)pose->theta);
-//}
-
+    /* 正运动学：由四轮角速度计算底盘速度（机器人坐标系） */
+     speed->vx = (wheel_R * (w1 + w2 - w3 - w4)) / 4.0;              // 机体系 x 方向速度（右为正）
+     speed->vy = (wheel_R * (w1 - w2 - w3 + w4)) / 4.0;              // 机体系 y 方向速度（前为正）
+     speed->omega = (wheel_R * (w1 + w2 + w3 + w4)) / (4.0 * L);     // 绕 z 轴角速度（逆时针为正）
+}

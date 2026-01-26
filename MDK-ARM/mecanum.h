@@ -16,10 +16,10 @@ typedef struct
 
 typedef struct
 {
-    double x;     // world x (m), 右为正
-    double y;     // world y (m), 前为正
-    double theta; // 逆时针为正
-} Pose_t;
+    double vx;     // world x (m), 右为正
+    double vy;     // world y (m), 前为正
+    double omega; // 逆时针为正
+} Speed_t;
 
 /**
 *@brief 初始化车体参数
@@ -51,11 +51,11 @@ Wheel_Speed_t Mecanum_Inverse_O_Motor(float vx, float vy, float omega);
 *@param w4_rpm 左后轮转速 RPM
 *@param dt 时间间隔 (秒)
  */
-void Odometry_UpdateFromRPMs(Pose_t *pose, double w1_rpm, double w2_rpm,
-                             double w3_rpm, double w4_rpm, double dt);
+void Odometry_UpdateFromRPMs(Speed_t *speed, double w1_rpm, double w2_rpm,
+                             double w3_rpm, double w4_rpm);
                              
 float normalize_angle(float a);//把角度钳制在正负pi之间
 extern Wheel_Speed_t wheel_speed;
 extern float x, y;
-extern Pose_t pose;
+extern Speed_t speed;
 #endif
