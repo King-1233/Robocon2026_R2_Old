@@ -63,3 +63,4 @@ robocon2026_chassis_mecanum\mychassis.o: VMC.h
 robocon2026_chassis_mecanum\mychassis.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
 robocon2026_chassis_mecanum\mychassis.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\math.h
 robocon2026_chassis_mecanum\mychassis.o: ../RM_LIB/Robot/Inc/Emm_V5.h
+robocon2026_chassis_mecanum\mychassis.o: ../RM_LIB/Robot/Inc/kalman.h

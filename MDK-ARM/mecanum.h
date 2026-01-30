@@ -58,4 +58,5 @@ float normalize_angle(float a);//把角度钳制在正负pi之间
 extern Wheel_Speed_t wheel_speed;
 extern float x, y;
 extern Speed_t speed;
+extern float wheel_Lx,wheel_Ly,wheel_R;
 #endif

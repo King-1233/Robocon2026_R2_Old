@@ -10,12 +10,24 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 
         uint8_t  buf[8];
 		uint32_t ID = CAN_Receive_DataFrame(hcan, buf);
-		for (int i = 0; i < 4; i++) // 假设有4个轮子
-        {
-            if (Wheel_Recv(&wheelArray.wheels[i], hcan, ID, buf))
-            {
-                break;
-            }
+		switch (ID) 
+    {
+        case 0x201:
+            Wheel_Recv(&wheelArray.wheels[0], hcan, ID, buf);
+            break;
+        case 0x202:
+            Wheel_Recv(&wheelArray.wheels[1], hcan, ID, buf);
+            break;
+        case 0x203:
+            Wheel_Recv(&wheelArray.wheels[2], hcan, ID, buf);
+            break;
+        case 0x204:
+            Wheel_Recv(&wheelArray.wheels[3], hcan, ID, buf);
+            break;
+        
+        default:
+            // 处理其他 ID，如底盘电机或传感器
+            break;
         }
     }
 }
@@ -25,12 +37,24 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
     {
 		  uint8_t  buf[8];
 		uint32_t ID = CAN_Receive_DataFrame(hcan, buf);
-		for (int i = 0; i < 4; i++) // 假设有4个轮子
-        {
-        if (Rising_Recv(&Rising.Postion[i], hcan, ID, buf))
-            {
-                break;
-            }
+		switch (ID) 
+    {
+        case 0x201:
+            Rising_Recv(&Rising.Postion[0], hcan, ID, buf);
+            break;
+        case 0x202:
+            Rising_Recv(&Rising.Postion[1], hcan, ID, buf);
+            break;
+        case 0x203:
+            Rising_Recv(&Rising.Postion[2], hcan, ID, buf);
+            break;
+        case 0x204:
+            Rising_Recv(&Rising.Postion[3], hcan, ID, buf);
+            break;
+        
+        default:
+            // 处理其他 ID，如底盘电机或传感器
+            break;
 		}
     }
 }
@@ -54,7 +78,7 @@ void UART_IT(UART_HandleTypeDef *huart)
         }
 		 if (huart->Instance == USART3)
         { // 波特率230400
-            HAL_UART_DMAStop(huart);
+              HAL_UART_DMAStop(huart);
             STP_23L_DataProcess(STP3_Data, &Stp_Down_Front);
             HAL_UART_Receive_DMA(&huart3, STP3_Data, sizeof(STP3_Data));
         }

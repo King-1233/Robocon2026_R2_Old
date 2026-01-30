@@ -219,6 +219,7 @@ extern TaskHandle_t PID_Task_handle;
 extern TaskHandle_t Rising_Task_handle;
 extern TaskHandle_t Remote_handle;
 extern TaskHandle_t Interface_Task_handle;
+int16_t Motor_Limit(float total_output);
 void UpdateKey(Remote_Handle_t *xx);             // 遥控器数据更新
 float clampf_float(float v, float lo, float hi); // 浮点数限幅
 void PID_Task(void *pvParameters);

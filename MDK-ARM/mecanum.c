@@ -3,9 +3,9 @@
 #include "chassis.h"
 #include "pid.h"
 #include "Mychassis.h"
-static float wheel_R;  // 轮子半径
-static float wheel_Lx; // 车体x轴长度(m)
-static float wheel_Ly; // 车体y轴长度(m)
+float wheel_R;  // 轮子半径
+float wheel_Lx; // 车体x轴长度(m)
+float wheel_Ly; // 车体y轴长度(m)
 Wheel_Speed_t wheel_speed;
 Wheel_Speed_t Mecanum_Inverse_O_Motor(float vx, float vy, float omega)//运动学逆解
 {
@@ -47,6 +47,7 @@ void Odometry_UpdateFromRPMs(Speed_t *speed, double w1_rpm, double w2_rpm,
                              double w3_rpm, double w4_rpm)
 {
     /* 将 RPM 转为 rad/s */
+	 Mecanum_Init(0.076f, 0.69573f, 0.584f);
     double w1 = w1_rpm * RPM_TO_RAD_PER_SEC;
     double w2 = w2_rpm * RPM_TO_RAD_PER_SEC;
     double w3 = w3_rpm * RPM_TO_RAD_PER_SEC;

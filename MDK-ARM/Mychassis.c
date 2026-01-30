@@ -3,7 +3,8 @@
 #include <math.h>
 #include "VMC.h"
 #include "Emm_V5.h"
-#include "mecanum.h"
+#include "mecanum.h" 
+#include "kalman.h"
 uint8_t usart4_dma_buff[30];               // 遥控器接收缓冲区
 uint8_t usart5_dma_buff[104];              // JY61接收缓冲区
 uint8_t STP6_Data[194], STP2_Data[194];    // stp-23l上台阶数据缓存区
@@ -42,7 +43,7 @@ void Chassis(void *pvParameters)
 }
 static const float MAX_TARGET_VEL = 16384.0f;  // 耦合输出最大值
 static const float MIN_TARGET_VEL = -16384.0f; // 耦合输出最小值
-float Kcouple = 0.07f;                         // 同步系数(调整同步强度)
+float Kcouple = 0.0f;                          // 同步系数(调整同步强度)
 PID_t expect_vel_3508;                         // 速度环PID结构体
 Speed_t Speed_car = {0};                       // 三维速度结构体s
 TaskHandle_t PID_Task_handle;
@@ -82,34 +83,46 @@ void PID_Task(void *pvParameters)
         SyncPair_Update(0, 1, expect_angle_3508.front_two_wheel_target, 1, -1);
         SyncPair_Update(2, 3, expect_angle_3508.rear_two_wheel_target, 1, -1);
 
-    
-            Odometry_UpdateFromRPMs(&Speed_car,
-                                    wheelArray.wheels[0].motor_wheel_3508.Speed,
-                                    wheelArray.wheels[1].motor_wheel_3508.Speed,
-                                    wheelArray.wheels[2].motor_wheel_3508.Speed,
-                                    wheelArray.wheels[3].motor_wheel_3508.Speed);
+        Odometry_UpdateFromRPMs(&Speed_car,
+                                wheelArray.wheels[0].motor_wheel_3508.Speed,
+                                wheelArray.wheels[1].motor_wheel_3508.Speed,
+                                wheelArray.wheels[2].motor_wheel_3508.Speed,
+                                wheelArray.wheels[3].motor_wheel_3508.Speed);
 
         vTaskDelayUntil(&xLastWakeTime, 1);
     }
 }
 int16_t CAN1_txdata[4];
 int16_t CAN2_txdata[4];
+float Feedforward[4];
+float Observed_Torque[4];
+float PID_Out[4];
 TaskHandle_t Can_Send_handle;
 void Can_Send(void *pvParameters)
 {
+	Feedforward[0] = 5721.42f;
+	Feedforward[1] = -5592.22f;
+	Feedforward[2] = 3909.80f;
+	Feedforward[3] = -5694.56f;
     portTickType xLastWakeTime = xTaskGetTickCount();
     for (;;)
     {
+        for (int i = 0; i < 4; i++)
+        {
+            Observed_Torque[i] = Rising.Postion[i].motor_wheel_3508.TorqueCurrent;
+			PID_Out[i] =expect_vel_3508.expect_vel[i].pid_out;
+        }
+		
         /* 发送底盘电机控制信号 */
         CAN1_txdata[0] = wheelArray.wheels[0].wheel_PID.pid_out;
         CAN1_txdata[1] = wheelArray.wheels[1].wheel_PID.pid_out;
         CAN1_txdata[2] = wheelArray.wheels[2].wheel_PID.pid_out;
         CAN1_txdata[3] = wheelArray.wheels[3].wheel_PID.pid_out;
         /* 发送升降电机控制信号 */
-        CAN2_txdata[0] = expect_vel_3508.expect_vel[0].pid_out;
-        CAN2_txdata[1] = expect_vel_3508.expect_vel[1].pid_out;
-        CAN2_txdata[2] = expect_vel_3508.expect_vel[2].pid_out;
-        CAN2_txdata[3] = expect_vel_3508.expect_vel[3].pid_out;
+        CAN2_txdata[0] = Motor_Limit(expect_vel_3508.expect_vel[0].pid_out + Feedforward[0]);
+        CAN2_txdata[1] = Motor_Limit(expect_vel_3508.expect_vel[1].pid_out + Feedforward[1]);
+        CAN2_txdata[2] = Motor_Limit(expect_vel_3508.expect_vel[2].pid_out + Feedforward[2]);
+        CAN2_txdata[3] = Motor_Limit(expect_vel_3508.expect_vel[3].pid_out + Feedforward[3]);
 
         MotorSend(&hcan1, 0x200, CAN1_txdata);
         MotorSend(&hcan2, 0x200, CAN2_txdata);
@@ -156,7 +169,7 @@ void Rising_Task(void *pvParameters)
 
             expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(Up_front_height);
             expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(Up_rear_height);
-            // step_state = STEP_MOVE_FORWARD_1;//进入移动状态
+            step_state = STEP_MOVE_FORWARD_1; // 进入移动状态
             break;
 
         case STEP_MOVE_FORWARD_1:                           // 运动状态2:前进
@@ -170,7 +183,7 @@ void Rising_Task(void *pvParameters)
 
             Up_front_height = -10.0f;
             expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(Up_front_height);
-            // step_state = STEP_MOVE_FORWARD_2;
+            step_state = STEP_MOVE_FORWARD_2;
             break;
 
         case STEP_MOVE_FORWARD_2: // 运动状态4:前进
@@ -208,11 +221,11 @@ void Rising_Task(void *pvParameters)
             break;
         case STEP_REAR_RELEASE: // 运动状态1: 放后轮
             expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(Back_rear_height);
-            // Down_State = STEP_MOVE_BACKWARD_1;
+            Down_State = STEP_MOVE_BACKWARD_1;
             break;
 
-        case STEP_MOVE_BACKWARD_1:                              // 运动状态2: 后退
-            if (Stp_Down_Front.distance > threshold_first_down) // 后距离传感器判断是否到位
+        case STEP_MOVE_BACKWARD_1:                            // 运动状态2: 后退
+            if (Stp_Up_Front.distance > threshold_first_down) // 后距离传感器判断是否到位
             {
                 Down_State = STEP_FRONT_RELEASE; // 进入放前轮状态
             }
@@ -258,16 +271,18 @@ void Remote_Task(void *pvParameters) // 一个遥控器调试用任务
         Traveling_mode.Vy = map_to_speed(Remote_Control.Ey);
         Traveling_mode.Omega = map_to_speed(Remote_Control.Eomega);
         wheel_speed = Mecanum_Inverse_O_Motor(Traveling_mode.Vx, Traveling_mode.Vy, Traveling_mode.Omega);
-        if (Remote_Control.Key_Control && Remote_Control.Key_Control->UNUSED4)
-        {
-            step_state = STEP_FRONT_UP;
-        }
-        if (Remote_Control.Key_Control && Remote_Control.Key_Control->Left_Key_Down)
-        {
-            step_state++;
-        }
-        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(2));
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
     }
+}
+/**
+ *  电机输出限幅函数
+ * @param total_output 电机输出值
+ * @return 限幅后的电机输出值
+ */
+int16_t Motor_Limit(float total_output) {
+    if (total_output > 16384.0f) return 16384;
+    if (total_output < -16384.0f) return -16384;
+    return (int16_t)total_output;
 }
 void UpdateKey(Remote_Handle_t *xx)
 { // 遥控器数据更新
@@ -283,8 +298,8 @@ static float map_to_speed(int16_t rc_value)
 {
     const int16_t RC_MIN = -2047;
     const int16_t RC_MAX = 2047;
-    const float SPEED_MIN = -150.0f;
-    const float SPEED_MAX = 150.0f;
+    const float SPEED_MIN = -10.0f;
+    const float SPEED_MAX = 10.0f;
 
     // 输入限幅
     if (rc_value < RC_MIN)
