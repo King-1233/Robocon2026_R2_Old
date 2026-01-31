@@ -63,5 +63,6 @@ robocon2026_chassis_mecanum\mecanum.o: Position.h
 robocon2026_chassis_mecanum\mecanum.o: Mychassis.h
 robocon2026_chassis_mecanum\mecanum.o: VMC.h
 robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
+robocon2026_chassis_mecanum\mecanum.o: step.h
 robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\math.h
 robocon2026_chassis_mecanum\mecanum.o: ../RM_LIB/Robot/Inc/chassis.h

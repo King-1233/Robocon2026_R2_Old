@@ -18,6 +18,7 @@
 #include "VMC.h"
 #include "Mychassis.h"
 #include "stdbool.h"
+#include "step.h"
 #define PI 3.1415926f
 
 /*角度制转化为弧度制*/
@@ -34,6 +35,10 @@
 #define TIME_DONE_DELAY_MS 200     // 完成后继续冲刺的时间 (ms)
 #define M_PI 3.14159265358979323846f
 #define G 9.8f // 重力常数G
+#define MAX_TARGET_VEL 16384.0f  // 耦合输出最大值
+#define MIN_TARGET_VEL -16384.0f // 耦合输出最小值
+#define RC_Max_Value 2047
+#define RC_Min_Value -2047
 
 /**
  * @brief RM3508轮子结构体
@@ -59,6 +64,7 @@ typedef struct
 {
     RM3508_TypeDef motor_wheel_3508; // 电机相关的定义
     PID Postion_PID;                 // PID 控制器参数
+    PID Speed_PID;                    // 速度环PID
                                      // --- 新增的CAN/状态字段 ---
     CAN_HandleTypeDef *hcan;         // 指向对应的CAN句柄 (e.g., &hcan1)
     uint32_t ID;                     // 电机期望的CAN ID (e.g., 0x201)
@@ -145,11 +151,6 @@ typedef enum
     AUTO,
 } ChassisMode;
 
-typedef struct
-{
-    float target_p;
-    float target_v;
-} VMC_data_t;
 // 在全局区域添加状态定义
 typedef enum
 {
@@ -189,21 +190,21 @@ typedef struct
 } VirtualSusp_t;
 typedef struct
 {
-    uint8_t dir;
-    uint16_t vel;
-    uint8_t acc;
-    uint32_t pos;
-    bool raF;
-} Emm_V5_t;
-typedef struct
-{
     float Vx;
     float Vy;
     float Omega;
 } Speed3D_t;
+typedef enum {
+    SYNC_MODE_IDLE =0,        // 空闲状态：不进行同步控制
+    SYNC_MODE_4_WHEELS = 1,   // 四轮全同步：整体平均值驱动
+    SYNC_MODE_2_GROUPS = 2,   // 分组同步：前两轮一组(M1,M2)，后两轮一组(M3,M4)
+} SyncState_t;
 extern uint8_t STP5_Data[194], STP3_Data[194];
-
-
+extern QuinticParam_t front_rising_planner; // 前轮升降轨迹规划器
+extern QuinticParam_t rear_rising_planner;  // 后轮升降轨迹规划器
+extern float target_pos_front ;       // 前轮目标位置
+extern float target_pos_rear ;        // 后轮目标位置
+extern Speed3D_t Traveling_mode;
 extern Chassis_Motor_expect expect_angle_3508; // 期望角度
 extern Chassis_Motor_expect expect_wheel_3508; // 斜坡后角度
 extern PostionArray_t Rising;
@@ -211,7 +212,7 @@ extern WheelArray_t wheelArray;
 extern uint8_t usart4_dma_buff[30];
 extern uint8_t usart5_dma_buff[104];
 extern uint8_t STP6_Data[194], STP2_Data[194];
-extern STP_23L_Data Stp_Up_Front,Stp_Up_Back,Stp_Down_Front,Stp_Down_Back;
+extern STP_23L_Data Stp_Up_Front,Stp_Up_Back;
 extern Speed3D_t Rising_mode, traveling_mode;
 extern TaskHandle_t Chassis_handle;
 extern TaskHandle_t Can_Send_handle;
@@ -230,4 +231,9 @@ void Remote_Task(void *pvParameters);
 void Interface_Task(void *pvParameters);
 static float map_to_speed(int16_t rc_value);                                                   // 遥控器值映射到速度
 static void SyncPair_Update(int idx_f, int idx_q, float target, int dirction1, int dirction2); // 升降电机位置同步耦合
+float *Control_MotorSync(Postion_Contrl_t *m1, Postion_Contrl_t *m2,
+                         Postion_Contrl_t *m3, Postion_Contrl_t *m4,
+                         float Kp, float Kp2,
+                         float expect_pos_front, float expect_pos_back,
+                         SyncState_t state);
 #endif

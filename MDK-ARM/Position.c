@@ -159,6 +159,11 @@ float distance_to_motor_angle(float distance) // 位移转换为电机角度
 
     return motor_angle; // 返回电机屁股转动的角度,单位：度
 }
+/**
+ * @brief 将线速度(mm/s)转换为电机转速(RPM)
+ * @param velocity_mm_s 规划器输出的瞬时线速度
+ * @return 电机转子转速 (RPM)
+ */
 float V_to_RPM(float V) // 速度转换为电机转速
 {
     // 计算齿轮的周长,单位mm

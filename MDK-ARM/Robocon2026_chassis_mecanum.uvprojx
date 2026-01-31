@@ -814,6 +814,16 @@
               <FileType>5</FileType>
               <FilePath>.\Position.h</FilePath>
             </File>
+            <File>
+              <FileName>step.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\step.c</FilePath>
+            </File>
+            <File>
+              <FileName>step.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\step.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

@@ -5,26 +5,22 @@
 #include "Mychassis.h"
 void Task_Init(void)
 {
-    // CAN1 ³õÊ¼»¯
+    // CAN1 ï¿½ï¿½Ê¼ï¿½ï¿½
     CanFilter_Init(&hcan1);
     HAL_CAN_Start(&hcan1);
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
-    // CAN2 ³õÊ¼»¯
+    // CAN2 ï¿½ï¿½Ê¼ï¿½ï¿½
     CanFilter_Init(&hcan2);
     HAL_CAN_Start(&hcan2);
     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
-    // USART4 ³õÊ¼»¯ Ò£¿ØÆ÷
+    // USART4 ï¿½ï¿½Ê¼ï¿½ï¿½ Ò£ï¿½ï¿½ï¿½ï¿½
     __HAL_UART_ENABLE_IT(&huart4, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart4, usart4_dma_buff, sizeof(usart4_dma_buff));
-	// USART2 ³õÊ¼»¯ STP-23L
+	// USART2 ï¿½ï¿½Ê¼ï¿½ï¿½ STP-23L
     __HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart6, STP6_Data, sizeof(STP6_Data));
     __HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart2, STP2_Data, sizeof(STP2_Data));
-	__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
-    HAL_UART_Receive_DMA(&huart3, STP3_Data, sizeof(STP3_Data));
-	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
-    HAL_UART_Receive_DMA(&huart5, STP5_Data, sizeof(STP5_Data));
     xTaskCreate(Chassis,
                 "Chassis",
                 256,

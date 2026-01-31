@@ -62,3 +62,4 @@ robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/STP-23L.h
 robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/Position.h
 robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/VMC.h
 robocon2026_chassis_mecanum\motorex.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
+robocon2026_chassis_mecanum\motorex.o: ../MDK-ARM/step.h
