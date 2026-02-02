@@ -3,8 +3,8 @@ robocon2026_chassis_mecanum\mecanum.o: mecanum.h
 robocon2026_chassis_mecanum\mecanum.o: JY61.h
 robocon2026_chassis_mecanum\mecanum.o: Task_Init.h
 robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/freertos.h
-robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
-robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
+robocon2026_chassis_mecanum\mecanum.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+robocon2026_chassis_mecanum\mecanum.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
 robocon2026_chassis_mecanum\mecanum.o: ../Core/Inc/FreeRTOSConfig.h
 robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
@@ -13,8 +13,8 @@ robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Sourc
 robocon2026_chassis_mecanum\mecanum.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
 robocon2026_chassis_mecanum\mecanum.o: ../RM_LIB/Robot/Inc/CANDrive.h
 robocon2026_chassis_mecanum\mecanum.o: ../RM_LIB/Robot/Inc/RMLibHead.h
-robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\string.h
-robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdlib.h
+robocon2026_chassis_mecanum\mecanum.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+robocon2026_chassis_mecanum\mecanum.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
 robocon2026_chassis_mecanum\mecanum.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 robocon2026_chassis_mecanum\mecanum.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h
 robocon2026_chassis_mecanum\mecanum.o: ../Drivers/CMSIS/Include/core_cm4.h
@@ -62,7 +62,7 @@ robocon2026_chassis_mecanum\mecanum.o: STP-23L.h
 robocon2026_chassis_mecanum\mecanum.o: Position.h
 robocon2026_chassis_mecanum\mecanum.o: Mychassis.h
 robocon2026_chassis_mecanum\mecanum.o: VMC.h
-robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
+robocon2026_chassis_mecanum\mecanum.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
 robocon2026_chassis_mecanum\mecanum.o: step.h
-robocon2026_chassis_mecanum\mecanum.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\math.h
+robocon2026_chassis_mecanum\mecanum.o: D:\keil5\ARM\ARMCC\Bin\..\include\math.h
 robocon2026_chassis_mecanum\mecanum.o: ../RM_LIB/Robot/Inc/chassis.h

@@ -42,7 +42,7 @@ void Chassis(void *pvParameters)
 }
 Speed_t Speed_car = {0};                                                 // 三维速度结构体
 float *sync_speeds;                                                      // 同步后的速度指针
-SyncState_t current_sync_mode = SYNC_MODE_4_WHEELS;                      // 默认状态
+SyncState_t current_sync_mode =SYNC_MODE_2_GROUPS;                       // 两轮同步
 float Observed_Torque[4];                                                // 观测到的力矩
 float PID_Out[4];                                                        // PID输出值
 float Rising_Bas_KP = 0.0f, Rising_Compensation_Kp = 0.0f;               // 同步控制比例系数
@@ -104,11 +104,15 @@ void PID_Task(void *pvParameters)
                                         distance_to_motor_angle(dynamic_expect_rear),  // 转换成电机角度
                                         current_sync_mode);
 
-        PID_Control(Rising.Postion[0].motor_wheel_3508.Speed, sync_speeds[0] + velocity_to_rpm(dynamic_expect_front_v), &Rising.Postion[0].Speed_PID);
-        PID_Control(Rising.Postion[1].motor_wheel_3508.Speed, sync_speeds[1] - velocity_to_rpm(dynamic_expect_front_v), &Rising.Postion[1].Speed_PID);
-        PID_Control(Rising.Postion[2].motor_wheel_3508.Speed, sync_speeds[2] + velocity_to_rpm(dynamic_expect_rear_v), &Rising.Postion[2].Speed_PID);
-        PID_Control(Rising.Postion[3].motor_wheel_3508.Speed, sync_speeds[3] - velocity_to_rpm(dynamic_expect_rear_v), &Rising.Postion[3].Speed_PID);
+//        PID_Control(Rising.Postion[0].motor_wheel_3508.Speed, sync_speeds[0] + velocity_to_rpm(dynamic_expect_front_v), &Rising.Postion[0].Speed_PID);
+//        PID_Control(Rising.Postion[1].motor_wheel_3508.Speed, sync_speeds[1] - velocity_to_rpm(dynamic_expect_front_v), &Rising.Postion[1].Speed_PID);
+//        PID_Control(Rising.Postion[2].motor_wheel_3508.Speed, sync_speeds[2] + velocity_to_rpm(dynamic_expect_rear_v), &Rising.Postion[2].Speed_PID);
+//        PID_Control(Rising.Postion[3].motor_wheel_3508.Speed, sync_speeds[3] - velocity_to_rpm(dynamic_expect_rear_v), &Rising.Postion[3].Speed_PID);
 
+				PID_Control(Rising.Postion[0].motor_wheel_3508.Speed, sync_speeds[0] , &Rising.Postion[0].Speed_PID);
+        PID_Control(Rising.Postion[1].motor_wheel_3508.Speed, sync_speeds[1] , &Rising.Postion[1].Speed_PID);
+        PID_Control(Rising.Postion[2].motor_wheel_3508.Speed, sync_speeds[2] , &Rising.Postion[2].Speed_PID);
+        PID_Control(Rising.Postion[3].motor_wheel_3508.Speed, sync_speeds[3] , &Rising.Postion[3].Speed_PID);
         Odometry_UpdateFromRPMs(&Speed_car,
                                 wheelArray.wheels[0].motor_wheel_3508.Speed,
                                 wheelArray.wheels[1].motor_wheel_3508.Speed,
@@ -121,6 +125,8 @@ void PID_Task(void *pvParameters)
 int16_t CAN1_txdata[4];
 int16_t CAN2_txdata[4];
 float Feedforward[4] = {5721.42f, -5592.22f, 3909.80f, -5694.56f}; // 前馈补偿值
+//float Feedforward[4] = {0.0f, 0.0f, 3909.80f, -5694.56f}; // 前馈补偿值
+
 float acceration_feedforward[4] = {0.0f, 0.0f, 0.0f, 0.0f};        // 加速度前馈值
 TaskHandle_t Can_Send_handle;
 void Can_Send(void *pvParameters)
@@ -168,12 +174,13 @@ float target_pos_front = 0.0f;       // 前轮目标位置
 float target_pos_rear = 0.0f;        // 后轮目标位置
 
 float threshold_up_first = 180, threshold_up_second = 180;     // 上台阶距离阈值
-float threshold_first_down = 150, threshold_second_down = 100; // 下台阶距离阈值
+float threshold_first_down = 200, threshold_second_down = 100; // 下台阶距离阈值
 int torque_threshold = 0;                                      // 力矩阈值
 
 int angleflag = 0;                         // 角度测试标志位(用完删除)
 int Debug_height_front, Debug_height_rear; // 调试时候使用
 
+float t=0.0f;
 TaskHandle_t Rising_Task_handle;
 void Rising_Task(void *pvParameters)
 {
@@ -184,9 +191,7 @@ void Rising_Task(void *pvParameters)
         switch (step_state)                 // 上台阶状态机
         {
         case STEP_FRONT_UP:                         // 运动状态1:前轮上升
-            current_sync_mode = SYNC_MODE_4_WHEELS; // 设置为分组同步模式
-            // expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(Up_front_height);
-            // expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(Up_rear_height);
+            current_sync_mode = SYNC_MODE_2_GROUPS ; // 设置为分组同步模式
             target_pos_front = Up_front_height; // 目标位置设置为上升高度(mm)
             target_pos_rear = Up_rear_height;   // 目标位置设置为上升高度(mm)
             // 当前位置，当前速度，加速度，目标位置，目标速度，目标加速度，持续时间，当前时间
@@ -198,10 +203,11 @@ void Rising_Task(void *pvParameters)
                                   motor_angle_to_distance(Rising.Postion[2].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[2].motor_wheel_3508.Speed), 0, // 单位一致均为mm，速度转换成mm/s
                                   target_pos_rear, 0, 0,
                                   1.5, now);
-             step_state = STEP_MOVE_FORWARD_1;
+            step_state = STEP_MOVE_FORWARD_1;
             break;
 
         case STEP_MOVE_FORWARD_1:                           // 运动状态2:前进
+					vTaskDelay (2000);
             if (Stp_Up_Front.distance < threshold_up_first) // 使用前距离传感器判断是否到达台阶位置
             {
                 step_state = STEP_FRONT_DOWN; // 进入收前轮状态
@@ -209,23 +215,29 @@ void Rising_Task(void *pvParameters)
             break;
 
         case STEP_FRONT_DOWN:                       // 运动状态3:收前轮
-            current_sync_mode = SYNC_MODE_2_GROUPS; // 设置为分组同步模式
-            Up_front_height = -10.0f;
-            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(Up_front_height);
+            target_pos_front = -10.0f;
+						t=0.5f;
+             Quintic_SetTrajectory(&front_rising_planner,
+                                  motor_angle_to_distance(Rising.Postion[0].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[0].motor_wheel_3508.Speed), 0, // 单位一致均为mm,速度转换成mm/s
+                                  target_pos_front, 0, 0,
+                                  t, now);
             step_state = STEP_MOVE_FORWARD_2;
             break;
 
         case STEP_MOVE_FORWARD_2: // 运动状态4:前进
 
-            if (Stp_Up_Back.distance < threshold_up_second) // 使用后距离 传感器判断是否到达台阶位置
+            if (Stp_Up_Back.distance < threshold_up_second) // 使用后距离 传感器判断是否到达台阶位置// 200
             {                                               // step_state = STEP_REAR_DOWN;
                 step_state = STEP_REAR_DOWN;
             }
             break;
 
         case STEP_REAR_DOWN: // 运动状态5:收后轮
-            Up_rear_height = -20.0f;
-            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(Up_rear_height);
+            target_pos_rear = -20.0f;
+           Quintic_SetTrajectory(&rear_rising_planner,
+                                  motor_angle_to_distance(Rising.Postion[2].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[2].motor_wheel_3508.Speed), 0, // 单位一致均为mm，速度转换成mm/s
+                                  target_pos_rear, 0, 0,
+                                  t, now);
             step_state = STEP_COMPLETED;
             break;
 
@@ -249,26 +261,47 @@ void Rising_Task(void *pvParameters)
             }
             break;
         case STEP_REAR_RELEASE: // 运动状态1: 放后轮
-            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(Back_rear_height);
+						t=0.5f;
+            target_pos_rear=Back_rear_height;
+				  Quintic_SetTrajectory(&rear_rising_planner,
+                                  motor_angle_to_distance(Rising.Postion[2].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[2].motor_wheel_3508.Speed), 0, // 单位一致均为mm，速度转换成mm/s
+                                  target_pos_rear, 0, 0,
+                                  t, now);
+				
             Down_State = STEP_MOVE_BACKWARD_1;
             break;
 
-        case STEP_MOVE_BACKWARD_1:                            // 运动状态2: 后退
-            if (Stp_Up_Front.distance > threshold_first_down) // 后距离传感器判断是否到位
+        case STEP_MOVE_BACKWARD_1:  
+					// 运动状态2: 后退
+				     if (Stp_Up_Front.distance > threshold_first_down) // 使用前距离传感器判断是否到达台阶位置
+
             {
                 Down_State = STEP_FRONT_RELEASE; // 进入放前轮状态
             }
             break;
 
         case STEP_FRONT_RELEASE: // 运动状态3: 放前轮
-            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(Back_front_height);
-            // Down_State = STEP_MOVE_BACKWARD_2;
+            target_pos_front=Back_front_height;
+            Quintic_SetTrajectory(&front_rising_planner,
+                                  motor_angle_to_distance(Rising.Postion[0].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[0].motor_wheel_3508.Speed), 0, // 单位一致均为mm,速度转换成mm/s
+                                  target_pos_front, 0, 0,
+                                  t, now);           
+					  Down_State = STEP_MOVE_BACKWARD_2;
             break;
 
         case STEP_MOVE_BACKWARD_2: // 运动状态4: 继续后退,全部回收
-            expect_angle_3508.front_two_wheel_target = 0;
-            expect_angle_3508.rear_two_wheel_target = 0;
-            Down_State = STEP_DOWN_COMPLETED;
+						if(Rising.Postion[0].actual_pos>=distance_to_motor_angle(Back_front_height)){
+							vTaskDelay(200);
+				     Quintic_SetTrajectory(&rear_rising_planner,
+                                  motor_angle_to_distance(Rising.Postion[2].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[2].motor_wheel_3508.Speed), 0, // 单位一致均为mm，速度转换成mm/s
+                                  0, 0, 0,
+                                  t, now);
+             Quintic_SetTrajectory(&front_rising_planner,
+                                  motor_angle_to_distance(Rising.Postion[0].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[0].motor_wheel_3508.Speed), 0, // 单位一致均为mm,速度转换成mm/s
+                                  0, 0, 0,
+                                  t, now); 
+						}							
+//				Down_State = STEP_DOWN_COMPLETED;
             break;
 
         case STEP_DOWN_COMPLETED:        // 运动状态6: 下台阶完成，恢复正常行驶
@@ -280,8 +313,7 @@ void Rising_Task(void *pvParameters)
         }
         if (angleflag) // 角度测试
         {
-//            expect_angle_3508.front_two_wheel_target = distance_to_motor_angle(Debug_height_front);
-//            expect_angle_3508.rear_two_wheel_target = distance_to_motor_angle(Debug_height_rear);
+
 			 Quintic_SetTrajectory(&front_rising_planner,
                                   motor_angle_to_distance(Rising.Postion[0].actual_pos), rpm_to_velocity_mm_s(Rising.Postion[0].motor_wheel_3508.Speed), 0, // 单位一致均为mm,速度转换成mm/s
                                   target_pos_front, 0, 0,

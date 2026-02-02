@@ -6,9 +6,13 @@ void Quintic_SetTrajectory(QuinticParam_t *seg,
                            double pT, double vT, double aT,
                            double duration, uint32_t current_tick)
 {
+    // 确保最小的时长为0.05秒
     if (duration < 0.05) duration = 0.05;
+    
+    // 限制目标速度在最大电机速度范围内
     if (vT > M3508_MAX_SPEED_RADS) vT = M3508_MAX_SPEED_RADS;
     if (vT < -M3508_MAX_SPEED_RADS) vT = -M3508_MAX_SPEED_RADS;
+    
     double T = duration;
     double T2 = T * T;
     double T3 = T2 * T;
@@ -21,7 +25,7 @@ void Quintic_SetTrajectory(QuinticParam_t *seg,
     seg->start_time_ms = current_tick;
     seg->is_running = 1;
 
-    // 五次多项式系数计算
+    // 计算五次多项式的系数
     seg->a = p0;
     seg->b = v0;
     seg->c = 0.5 * a0;
@@ -29,18 +33,20 @@ void Quintic_SetTrajectory(QuinticParam_t *seg,
     seg->e = (-15 * (pT - p0) + (8 * v0 + 7 * vT) * T + (1.5 * a0 - aT) * T2) / T4;
     seg->f = (6 * (pT - p0) - (3 * v0 + 3 * vT) * T - (0.5 * a0 - 0.5 * aT) * T2) / T5;
 }
-double Quintic_GetPos(QuinticParam_t* seg, uint32_t current_tick)// 返回值为mm
+double Quintic_GetPos(QuinticParam_t* seg, uint32_t current_tick)
 {
     if (!seg->is_running) return seg->target_pos;
 
-    // 计算相对于起始点的时间 (秒)
+    // 计算相对起始时间（秒）
     double t = (double)(current_tick - seg->start_time_ms) / 1000.0;
 
+    // 如果超出了规划的时长，停止运动并返回目标位置
     if (t >= seg->T) {
-        seg->is_running = 0; // 规划结束
-        return seg->target_pos;
+        seg->is_running = 0;
+        return seg->target_pos;  // 返回目标位置
     }
 
+    // 使用五次多项式公式计算当前位置
     double t2 = t * t;
     double t3 = t2 * t;
     double t4 = t3 * t;
@@ -49,14 +55,17 @@ double Quintic_GetPos(QuinticParam_t* seg, uint32_t current_tick)// 返回值为
     return seg->a + seg->b * t + seg->c * t2 + seg->d * t3 + seg->e * t4 + seg->f * t5;
 }
 
-double Quintic_GetVel(QuinticParam_t* seg, uint32_t current_tick) //返回值为mm/s
+double Quintic_GetVel(QuinticParam_t* seg, uint32_t current_tick)
 {
     if (!seg->is_running) return 0.0;
 
+    // 计算相对起始时间（秒）
     double t = (double)(current_tick - seg->start_time_ms) / 1000.0;
 
+    // 如果超出了规划的时长，停止运动并返回0速度
     if (t >= seg->T) return 0.0;
 
+    // 使用五次多项式公式计算速度
     double t2 = t * t;
     double t3 = t2 * t;
     double t4 = t3 * t;
@@ -69,20 +78,20 @@ double Quintic_GetVel(QuinticParam_t* seg, uint32_t current_tick) //返回值为
  * @param current_tick 当前系统时间 (ms)
  * @return 当前瞬时加速度 (单位: mm/s^2)
  */
-double Quintic_GetAcc(QuinticParam_t* seg, uint32_t current_tick) 
+double Quintic_GetAcc(QuinticParam_t* seg, uint32_t current_tick)
 {
     if (!seg->is_running) return 0.0;
 
-    // 计算相对于起始点的时间 (秒)
+    // 计算相对起始时间（秒）
     double t = (double)(current_tick - seg->start_time_ms) / 1000.0;
 
-    // 如果超过规划时间，加速度应归零
+    // 如果超出了规划的时长，停止运动并返回0加速度
     if (t >= seg->T) return 0.0;
 
+    // 使用五次多项式公式计算加速度
     double t2 = t * t;
     double t3 = t2 * t;
 
-    // 二阶导数公式: 2c + 6dt + 12et^2 + 20ft^3
     return 2.0 * seg->c + 6.0 * seg->d * t + 12.0 * seg->e * t2 + 20.0 * seg->f * t3;
 }
 /**

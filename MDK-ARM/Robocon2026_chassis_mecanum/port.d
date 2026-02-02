@@ -1,7 +1,7 @@
 robocon2026_chassis_mecanum\port.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/port.c
 robocon2026_chassis_mecanum\port.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-robocon2026_chassis_mecanum\port.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
-robocon2026_chassis_mecanum\port.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
+robocon2026_chassis_mecanum\port.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+robocon2026_chassis_mecanum\port.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
 robocon2026_chassis_mecanum\port.o: ../Core/Inc/FreeRTOSConfig.h
 robocon2026_chassis_mecanum\port.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 robocon2026_chassis_mecanum\port.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h

@@ -200,6 +200,7 @@ typedef enum {
     SYNC_MODE_2_GROUPS = 2,   // 分组同步：前两轮一组(M1,M2)，后两轮一组(M3,M4)
 } SyncState_t;
 extern uint8_t STP5_Data[194], STP3_Data[194];
+extern int Debug_height_front, Debug_height_rear;
 extern QuinticParam_t front_rising_planner; // 前轮升降轨迹规划器
 extern QuinticParam_t rear_rising_planner;  // 后轮升降轨迹规划器
 extern float target_pos_front ;       // 前轮目标位置
