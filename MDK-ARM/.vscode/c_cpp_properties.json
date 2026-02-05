@@ -18,7 +18,11 @@
                 "e:\\Robocon_2026\\Robocon2026_chassis_mecanum\\Drivers\\STM32F4xx_HAL_Driver\\Src",
                 "e:\\Robocon_2026\\Robocon2026_chassis_mecanum\\Middlewares\\Third_Party\\FreeRTOS\\Source",
                 "e:\\Robocon_2026\\Robocon2026_chassis_mecanum\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\MemMang",
-                "e:\\Robocon_2026\\Robocon2026_chassis_mecanum\\RM_LIB\\Robot\\Src"
+                "e:\\Robocon_2026\\Robocon2026_chassis_mecanum\\RM_LIB\\Robot\\Src",
+                "e:/Robocon_2026/Robocon2026_chassis_mecanum/**",
+                "e:/Robocon_2026/Robocon2026_chassis_mecanum/Drivers/STM32F4xx_HAL_Driver/Inc",
+                "e:/Robocon_2026/Robocon2026_chassis_mecanum/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "e:/Robocon_2026/Robocon2026_chassis_mecanum/Drivers/CMSIS/Include"
             ],
             "defines": [
                 "USE_HAL_DRIVER",
@@ -96,6 +100,9 @@
                 "__yield()=",
                 "__vfp_status(x,y)=0"
             ],
+            "compilerPath": "D:/keil5_arm/ARM/ARMCC/bin/armcc.exe",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
             "intelliSenseMode": "${default}"
         }
     ],

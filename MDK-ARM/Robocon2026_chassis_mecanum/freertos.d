@@ -1,7 +1,7 @@
 robocon2026_chassis_mecanum\freertos.o: ../Core/Src/freertos.c
 robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
+robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
 robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/FreeRTOSConfig.h
 robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
@@ -49,8 +49,8 @@ robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Sour
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Task_Init.h
 robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/CANDrive.h
 robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/RMLibHead.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\string.h
+robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdlib.h
 robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/can.h
 robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/usart.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Mychassis.h
@@ -58,11 +58,9 @@ robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Task_Init.h
 robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/motor.h
 robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/PID.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/mecanum.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/JY61.h
 robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/ramp.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/STP-23L.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Position.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Mychassis.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/VMC.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
+robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Mychassis.h
+robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
 robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/step.h

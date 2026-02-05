@@ -5,22 +5,23 @@
 #include "Mychassis.h"
 void Task_Init(void)
 {
-    // CAN1 ��ʼ��
+    // CAN1初始化
     CanFilter_Init(&hcan1);
     HAL_CAN_Start(&hcan1);
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
-    // CAN2 ��ʼ��
+    // CAN2初始化
     CanFilter_Init(&hcan2);
     HAL_CAN_Start(&hcan2);
     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
-    // USART4 ��ʼ�� ң����
+    // USART4初始化遥控器
     __HAL_UART_ENABLE_IT(&huart4, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart4, usart4_dma_buff, sizeof(usart4_dma_buff));
-	// USART2 ��ʼ�� STP-23L
+	// USART2 初始化 STP-23L
     __HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart6, STP6_Data, sizeof(STP6_Data));
     __HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
     HAL_UART_Receive_DMA(&huart2, STP2_Data, sizeof(STP2_Data));
+    Motor_Init();
     xTaskCreate(Chassis,
                 "Chassis",
                 256,
@@ -54,35 +55,16 @@ void Task_Init(void)
 }
 void Motor_Init(void)
 {
-    wheelArray.wheels[0].hcan = &hcan1;
-    wheelArray.wheels[0].ID = 0x201;
-    wheelArray.wheels[0].ready = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        // 初始化底盘电机 CAN1
+        wheelArray.wheels[i].hcan  = &hcan1;
+        wheelArray.wheels[i].ID    = 0x201 + i;
+        wheelArray.wheels[i].ready = 0;
 
-    wheelArray.wheels[1].hcan = &hcan1;
-    wheelArray.wheels[1].ID = 0x202;
-    wheelArray.wheels[1].ready = 0;
-
-    wheelArray.wheels[2].hcan = &hcan1;
-    wheelArray.wheels[2].ID = 0x203;
-    wheelArray.wheels[2].ready = 0;
-    
-    wheelArray.wheels[3].hcan = &hcan1;
-    wheelArray.wheels[3].ID = 0x204;
-    wheelArray.wheels[3].ready = 0;
-
-    Rising.Postion[0].hcan = &hcan2;
-    Rising.Postion[0].ID = 0x201;
-    Rising.Postion[0].ready = 0;
-
-    Rising.Postion[1].hcan = &hcan2;
-    Rising.Postion[1].ID = 0x202;
-    Rising.Postion[1].ready = 0;
-
-    Rising.Postion[2].hcan = &hcan2;
-    Rising.Postion[2].ID = 0x203;
-    Rising.Postion[2].ready = 0;
-
-    Rising.Postion[3].hcan = &hcan2;
-    Rising.Postion[3].ID = 0x204;
-    Rising.Postion[3].ready = 0;
+        // 初始化举升电机 CAN2
+        Rising.Postion[i].hcan     = &hcan2;
+        Rising.Postion[i].ID       = 0x201 + i;
+        Rising.Postion[i].ready    = 0;
+    }
 }

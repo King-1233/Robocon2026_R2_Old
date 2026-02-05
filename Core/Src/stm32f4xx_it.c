@@ -36,6 +36,7 @@ extern UART_DataPack RemoteData;
 extern uint8_t usart4_dma_buff[30];
 extern uint8_t usart5_dma_buff[104];
 extern QueueHandle_t remote_semaphore;
+extern QueueHandle_t PC_semaphore;
 /* USER CODE END TD */
 
 /* Private define ------------------------------------------------------------*/

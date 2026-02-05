@@ -8,7 +8,8 @@
 #include "Mychassis.h"
 #include "FreeRTOS.h"
 #include "task.h"
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan);//CANFifo0回调函数
-void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan);//CANFifo1回调函数
-void UART_IT(UART_HandleTypeDef *huart);//串口接收中断
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan);//CANFifo0鍥炶皟鍑芥暟
+void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan);//CANFifo1鍥炶皟鍑芥暟
+void UART_IT(UART_HandleTypeDef *huart);//涓插彛鎺ユ敹涓柇
+void Process_CAN_Motor_Data(CAN_HandleTypeDef *hcan);// 澶勭悊CAN鐢垫満鏁版嵁
 #endif

@@ -8,9 +8,9 @@ extern "C"
     // 定义 VMC控制器对象
     typedef struct
     {
-        double kp;        // 刚度系数 (位置增益)
-        double kd;        // 阻尼系数 (速度增益)
-        double max_force; // 输出力/力矩限幅
+        float kp;        // 刚度系数 (位置增益)
+        float kd;        // 阻尼系数 (速度增益)
+        float max_force; // 输出力/力矩限幅
     } VMC_t;
 
     /**

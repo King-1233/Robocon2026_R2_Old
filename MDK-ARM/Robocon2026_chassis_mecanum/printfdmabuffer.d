@@ -1,12 +1,12 @@
 robocon2026_chassis_mecanum\printfdmabuffer.o: ..\RM_LIB\Robot\Src\PrintfDMABuffer.c
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../RM_LIB/Robot/Inc/PrintfDMABuffer.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../RM_LIB/Robot/Inc/RMLibHead.h
-robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
-robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\string.h
+robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdlib.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Include/core_cm4.h
-robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Include/cmsis_version.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
@@ -18,7 +18,7 @@ robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/I
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio_ex.h
@@ -37,4 +37,4 @@ robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/I
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../RM_LIB/Robot/Inc/RMQueue.h
 robocon2026_chassis_mecanum\printfdmabuffer.o: ../RM_LIB/Robot/Inc/sys/custom_file.h
-robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdio.h
+robocon2026_chassis_mecanum\printfdmabuffer.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdio.h

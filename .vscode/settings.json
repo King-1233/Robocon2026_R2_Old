@@ -1,12 +1,5 @@
 {
     "stm32-for-vscode.openOCDPath": false,
     "stm32-for-vscode.makePath": false,
-    "cmake.sourceDirectory": "E:/Robocon_2026/Robocon2026_chassis_mecanum/Drivers/CMSIS/NN",
-    "files.associations": {
-        "mecanum.h": "c",
-        "jy61.h": "c",
-        "task_init.h": "c",
-        "freertos.h": "c"
-    },
     "stm32-for-vscode.armToolchainPath": false
 }

@@ -1,8 +1,8 @@
 robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/event_groups.c
-robocon2026_chassis_mecanum\event_groups.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+robocon2026_chassis_mecanum\event_groups.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdlib.h
 robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-robocon2026_chassis_mecanum\event_groups.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
-robocon2026_chassis_mecanum\event_groups.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+robocon2026_chassis_mecanum\event_groups.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
+robocon2026_chassis_mecanum\event_groups.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
 robocon2026_chassis_mecanum\event_groups.o: ../Core/Inc/FreeRTOSConfig.h
 robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
