@@ -2,6 +2,27 @@
 #include "Mychassis.h"
 #include "Conversion.h"
 #include "step.h"
+void Enter_State_Handler(RobotMode_t mode)
+{
+    switch (mode)
+    {
+    case MODE_IDLE:
+        break;
+    case MODE_CLIMB_UP:
+        break;
+    case MODE_CLIMB_DOWN:
+        break;
+    case MODE_TEST_ANGLE:
+        break;
+    default:
+        break;
+    }
+}
+void mode_idie_init(robot_climb_t *robot)
+{
+   
+    
+}
 /**
  * @brief 更新底盘电机输出
  * @param planner 指向五次多项式轨迹规划器结构体的指针
@@ -93,3 +114,4 @@ void Control_MotorSync_Optimized(float outputs[4],
         }
     }
 }
+

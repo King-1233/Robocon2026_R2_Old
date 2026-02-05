@@ -17,7 +17,7 @@ Library Manager: ArmAr.exe V5.06 update 7 (build 960)
 Hex Converter:   FromElf.exe V5.06 update 7 (build 960)
 CPU DLL:         SARMCM3.DLL V5.34.0.0
 Dialog DLL:      DCM.DLL V1.17.3.0
-Target DLL:      Segger\JL2CM3.dll V2.99.38.0
+Target DLL:      CMSIS_AGDI.dll V1.32.13.0
 Dialog DLL:      TCM.DLL V1.48.0.0
  
 <h2>Project:</h2>
@@ -27,12 +27,16 @@ Project File Date:  02/03/2026
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'D:\keil5_arm\ARM\ARMCC\Bin'
 Build target 'Robocon2026_chassis_mecanum'
-compiling Callback.c...
-compiling mecanum.c...
+compiling Mychassis.c...
+Chassis_Control.h(19): warning:  #1-D: last line of file ends without a newline
+  								 
+Mychassis.c(149): warning:  #175-D: subscript out of range
+  			Rising.Postion[4].Speed_PID.Ki=0.0f;
+Mychassis.c: 2 warnings, 0 errors
 linking...
-Program Size: Code=28200 RO-data=536 RW-data=220 ZI-data=20740  
+Program Size: Code=28208 RO-data=536 RW-data=220 ZI-data=20740  
 FromELF: creating hex file...
-"Robocon2026_chassis_mecanum\Robocon2026_chassis_mecanum.axf" - 0 Error(s), 0 Warning(s).
+"Robocon2026_chassis_mecanum\Robocon2026_chassis_mecanum.axf" - 0 Error(s), 2 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -54,7 +58,7 @@ Package Vendor: Keil
 <h2>Collection of Component Files used:</h2>
 
    * Component: ARM::CMSIS:CORE:5.4.0
-Build Time Elapsed:  00:00:02
+Build Time Elapsed:  00:00:03
 </pre>
 </body>
 </html>

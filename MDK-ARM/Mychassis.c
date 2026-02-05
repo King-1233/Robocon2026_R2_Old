@@ -45,8 +45,8 @@ void Chassis(void *pvParameters)
 }
 TrajectoryState_t jectory_Front, jectory_Rear; // 升降轨迹位置速度加速度
 float sync_speeds[4];                          // 同步后的速度指针数组
-SyncGain_t Front = {0.001f, 0.001f};           // 同步控制比例系数
-SyncGain_t Back = {0.001f, 0.001f};            // 同步控制比例系数
+SyncGain_t Front = {0.05f, 0.25f};             // 同步控制比例系数
+SyncGain_t Back = {0.05f, 0.25f};              // 同步控制比例系数
 TaskHandle_t PID_Task_handle;
 void PID_Task(void *pvParameters)
 {
@@ -57,8 +57,8 @@ void PID_Task(void *pvParameters)
         // 底盘行走电机PID(速度环)
         PID_Init(&wheelArray.wheels[i].wheel_PID, 16.0f, 0.2f, 0.0f, 10000.0f, 16384.0f);
         // 升降机构电机 PID(串级:位置外环+速度内环)
-        PID_Init(&Rising.Postion[i].Postion_PID, 0.03f, 0.0f, 0.0f, 8000.0f, 16384.0f);
-        PID_Init(&Rising.Postion[i].Speed_PID, 23.0f, 0.15f, 0.0f, 8000.0f, 16384.0f);
+        PID_Init(&Rising.Postion[i].Postion_PID, 0.05f, 0.0f, 0.0f, 8000.0f, 16384.0f);
+        PID_Init(&Rising.Postion[i].Speed_PID, 20.0f, 0.15f, 0.0f, 8000.0f, 16384.0f);
     }
     for (;;)
     {
@@ -136,16 +136,23 @@ void Rising_Task(void *pvParameters)
     robot_climb.config.lift_height_rear = 200.0f;     // 上台阶后轮高度
     robot_climb.config.drop_height_front = 200.0f;    // 下台阶前轮复位高度
     robot_climb.config.drop_height_rear = 200.0f;     // 下台阶后轮复位高度
-    robot_climb.config.dist_threshold_front = 180.0f; // 上台阶前轮距离阈值
+    robot_climb.config.dist_threshold_front = 190.0f; // 上台阶前轮距离阈值
     robot_climb.config.dist_threshold_rear = 200.0f;  // 上台阶后轮距离阈值
     robot_climb.config.torque_limit = 1000.0f;        // 力矩限制值(待测值)
     portTickType xLastWakeTime = xTaskGetTickCount();
     for (;;)
     {
         uint32_t now = xTaskGetTickCount(); // 获取当前系统滴答值
+        // if (robot_climb.current_mode != robot_climb.last_mode)
+        //{
+        //     Enter_State_Handler(robot_climb.current_mode);
+        //      robot_climb.last_mode = robot_climb.current_mode; // 更新同步
+        // }
         switch (robot_climb.current_mode)
         {
         case MODE_IDLE:
+            // TODO: 进入状态函数
+            // TODO：更新状态函数,返回期望进入状态
             if (angleflag)
             {
                 robot_climb.current_mode = MODE_TEST_ANGLE;
@@ -170,7 +177,7 @@ void Rising_Task(void *pvParameters)
     }
 }
 Speed_Cmd_t speed_cmd;
-TaskHandle_t Remote_handle;
+TaskHandle_t Remote_handle;          // 状态机调度器
 void Remote_Task(void *pvParameters) // 一个遥控器调试用任务
 {
     portTickType xLastWakeTime = xTaskGetTickCount();
@@ -255,7 +262,7 @@ void FSM_ClimbDown_Handler(uint32_t now)
     {
     case DOWN_STATE_BACK_TO_EDGE:
         // 检测力矩判断条件
-        if (TorqueWindow.filtered_val < robot_climb.config.torque_limit) // 改成测量值
+        if (TorqueWindow.filtered_val < 0.0f) // 改成测量值
         {
             robot_climb.down_state = DOWN_STATE_DROP_REAR;
         }
@@ -319,8 +326,8 @@ static float map_to_speed(int16_t rc_value)
 {
     const int16_t RC_MIN = RC_Min_Value;
     const int16_t RC_MAX = RC_Max_Value;
-    const float SPEED_MIN = -3.0f;
-    const float SPEED_MAX = 3.0f;
+    const float SPEED_MIN = -1.0f;
+    const float SPEED_MAX = 1.0f;
 
     // 输入限幅
     if (rc_value < RC_MIN)

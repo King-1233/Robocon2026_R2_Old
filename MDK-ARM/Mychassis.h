@@ -184,6 +184,7 @@ typedef enum
 // 机器人攀爬系统管理器（核心句柄）
 typedef struct {
     RobotMode_t      current_mode;
+    RobotMode_t      last_mode;
     ClimbUpState_t   up_state;
     ClimbDownState_t down_state;
     ClimbConfig_t    config;

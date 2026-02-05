@@ -41,4 +41,8 @@ void Quintic_SetTrajectory(QuinticParam_t* seg,
  * @param out 指向输出状态结构体的指针
  */ 
 void Quintic_GetFullState(QuinticParam_t* seg, uint32_t current_tick, TrajectoryState_t* out);
+void QuickS_SetTrajectory(QuinticParam_t *seg,
+                          float p0, float pT, 
+                          float duration, uint32_t current_tick);
+void QuickS_GetFullState(QuinticParam_t* seg, uint32_t current_tick, TrajectoryState_t* out);
 #endif
