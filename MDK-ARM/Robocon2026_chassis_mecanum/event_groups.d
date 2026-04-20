@@ -1,15 +1,18 @@
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/event_groups.c
-robocon2026_chassis_mecanum\event_groups.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdlib.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-robocon2026_chassis_mecanum\event_groups.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
-robocon2026_chassis_mecanum\event_groups.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
-robocon2026_chassis_mecanum\event_groups.o: ../Core/Inc/FreeRTOSConfig.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
-robocon2026_chassis_mecanum\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
+robocon2026_chassis_mecanum/event_groups.o: \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\event_groups.c \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stdlib.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\FreeRTOS.h \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stddef.h \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stdint.h \
+  ..\Core\Inc\FreeRTOSConfig.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\projdefs.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\portable.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\deprecated_definitions.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\portable\RVDS\ARM_CM4F\portmacro.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\mpu_wrappers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\list.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\timers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\event_groups.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\timers.h

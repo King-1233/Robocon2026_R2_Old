@@ -1,6 +1,5 @@
 #ifndef __MYCHASSIS_H__
 #define __MYCHASSIS_H__
-
 #include "CANDrive.h"
 #include "can.h"
 #include "Task_Init.h"
@@ -15,7 +14,6 @@
 #include "ramp.h"
 #include "STP-23L.h"
 #include "VMC.h"
-#include "Mychassis.h"
 #include "stdbool.h"
 #include "step.h"
 #define PI 3.1415926f
@@ -62,7 +60,9 @@ typedef struct
     uint32_t ID;                     // 电机期望的CAN ID (e.g., 0x201)
     int32_t offset;                  // 第一次接收到的原始角度值
     uint8_t ready;                   // 零位校准标志 (0: 未校准, 1: 已校准)
-    int32_t actual_pos;              // 减去offset后的实际相对位置 (New!)
+    int32_t actual_pos; 
+	float pos_offset;
+	
 } Postion_Contrl_t;
 typedef struct
 {
@@ -106,9 +106,24 @@ typedef struct
 typedef struct {
 uint8_t head;   
 Speed_Cmd_t velocity;
-uint8_t flag;
+uint8_t mode;
 uint8_t end;
 } PC_Control_t;
+
+// 状态反馈结构体
+typedef enum {
+    ROBOT_STATUS_NORMAL = 0,      // 正常状态
+    ROBOT_STATUS_CLIMBING = 1,    // 正在上台阶
+    ROBOT_STATUS_CLIMB_DONE = 2   // 上台阶完成
+} RobotStatus_t;
+
+#pragma pack(1)
+typedef struct {
+    uint8_t head;           // 帧头 0xAB
+    uint8_t robot_status;   // 机器人状态
+    uint8_t end;            // 帧尾 0xBA
+} RobotStatusFeedback_t;
+#pragma pack()
 
 #pragma pack()
 
@@ -172,11 +187,13 @@ typedef struct {
     float dist_threshold_front; // 前测距阈值
     float dist_threshold_rear;  // 后测距阈值
     int   torque_limit;         // 力矩阈值
+    uint8_t step_height;        // 台阶高度选择: 0=200mm, 1=400mm
 } ClimbConfig_t;
 // 机器人主模式：互斥控制
 typedef enum
 {
     MODE_IDLE = 0,   // 空闲/停止
+    MODE_WALK,       // 行走模式
     MODE_CLIMB_UP,   // 上台阶模式
     MODE_CLIMB_DOWN, // 下台阶模式
     MODE_TEST_ANGLE  // 测试模式
@@ -201,12 +218,14 @@ typedef struct {
     float filtered_val;
     uint8_t is_full;
 } SlidingWindow_t;
-
+extern SyncGain_t Front,Back;
+extern uint8_t  myUsbRxData[64] ;   // 接收到的数据
+extern uint16_t myUsbRxNum;          // 接收到的字节数
 extern PC_Control_t pc_control;
 extern ClimbingRobot_t robot_climb;// 机器人攀爬系统管理器句柄
 extern uint8_t STP5_Data[194], STP3_Data[194];
 extern SyncState_t current_sync_mode;
-extern Speed_Cmd_t speed_cmd;
+extern Speed_Cmd_t speed_cmd,local_cmd,climb_cmd;
 extern float target_pos_front;              // 前轮目标位置
 extern float target_pos_rear;               // 后轮目标位置
 extern PostionArray_t Rising;
@@ -232,4 +251,5 @@ static float map_to_speed(int16_t rc_value); // 遥控器值映射到速度
 void FSM_ClimbUp_Handler(uint32_t now);
 void FSM_ClimbDown_Handler(uint32_t now);
 float MovingAverage_Update(SlidingWindow_t *window, float new_val);
+void Send_Robot_Status(RobotStatus_t status);
 #endif

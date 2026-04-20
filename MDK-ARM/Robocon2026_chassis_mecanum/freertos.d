@@ -1,66 +1,63 @@
-robocon2026_chassis_mecanum\freertos.o: ../Core/Src/freertos.c
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stddef.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdint.h
-robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/FreeRTOSConfig.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
-robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/main.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
-robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/stm32f4xx_hal_conf.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Include/core_cm4.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Include/cmsis_version.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Include/mpu_armv7.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio_ex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_exti.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ramfunc.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
-robocon2026_chassis_mecanum\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
-robocon2026_chassis_mecanum\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Task_Init.h
-robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/CANDrive.h
-robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/RMLibHead.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\string.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdlib.h
-robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/can.h
-robocon2026_chassis_mecanum\freertos.o: ../Core/Inc/usart.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Mychassis.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Task_Init.h
-robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/motor.h
-robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/PID.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/mecanum.h
-robocon2026_chassis_mecanum\freertos.o: ../RM_LIB/Robot/Inc/ramp.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/STP-23L.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/VMC.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/Mychassis.h
-robocon2026_chassis_mecanum\freertos.o: D:\keil5_arm\ARM\ARMCC\Bin\..\include\stdbool.h
-robocon2026_chassis_mecanum\freertos.o: ../MDK-ARM/step.h
+robocon2026_chassis_mecanum/freertos.o: ..\Core\Src\freertos.c \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\FreeRTOS.h \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stddef.h \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stdint.h \
+  ..\Core\Inc\FreeRTOSConfig.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\projdefs.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\portable.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\deprecated_definitions.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\portable\RVDS\ARM_CM4F\portmacro.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\mpu_wrappers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\list.h \
+  ..\Core\Inc\main.h ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal.h \
+  ..\Core\Inc\stm32f4xx_hal_conf.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_rcc.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_def.h \
+  ..\Drivers\CMSIS\Device\ST\STM32F4xx\Include\stm32f4xx.h \
+  ..\Drivers\CMSIS\Device\ST\STM32F4xx\Include\stm32f407xx.h \
+  ..\Drivers\CMSIS\Include\core_cm4.h \
+  ..\Drivers\CMSIS\Include\cmsis_version.h \
+  ..\Drivers\CMSIS\Include\cmsis_compiler.h \
+  ..\Drivers\CMSIS\Include\cmsis_armclang.h \
+  ..\Drivers\CMSIS\Include\mpu_armv7.h \
+  ..\Drivers\CMSIS\Device\ST\STM32F4xx\Include\system_stm32f4xx.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\Legacy\stm32_hal_legacy.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_rcc_ex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_gpio.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_gpio_ex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_exti.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_dma.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_dma_ex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_cortex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_can.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_flash.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_flash_ex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_flash_ramfunc.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_pwr.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_pwr_ex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_tim.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_tim_ex.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_uart.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_pcd.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_ll_usb.h \
+  ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_pcd_ex.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS\cmsis_os.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\timers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\queue.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\semphr.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\queue.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\event_groups.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\timers.h \
+  ..\MDK-ARM\Task_Init.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\freertos.h \
+  ..\RM_LIB\Robot\Inc\CANDrive.h ..\RM_LIB\Robot\Inc\RMLibHead.h \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\string.h \
+  D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stdlib.h ..\Core\Inc\can.h \
+  ..\Core\Inc\main.h ..\Core\Inc\usart.h ..\MDK-ARM\Mychassis.h \
+  ..\MDK-ARM\Task_Init.h ..\RM_LIB\Robot\Inc\motor.h \
+  ..\RM_LIB\Robot\Inc\CANDrive.h ..\RM_LIB\Robot\Inc\PID.h \
+  ..\MDK-ARM\mecanum.h ..\RM_LIB\Robot\Inc\ramp.h ..\MDK-ARM\STP-23L.h \
+  ..\MDK-ARM\VMC.h D:\keil5_arm\ARM\ARMCLANG\Bin\..\include\stdbool.h \
+  ..\MDK-ARM\step.h

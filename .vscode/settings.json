@@ -1,5 +1,6 @@
 {
     "stm32-for-vscode.openOCDPath": false,
     "stm32-for-vscode.makePath": false,
-    "stm32-for-vscode.armToolchainPath": false
+    "stm32-for-vscode.armToolchainPath": false,
+    "cmake.sourceDirectory": "E:/Robocon_2026/Robcon2026_chassis_mecanum/Auto/Drivers/CMSIS/NN"
 }
